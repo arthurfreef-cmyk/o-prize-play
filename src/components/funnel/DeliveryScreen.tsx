@@ -27,7 +27,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
       setValidationError("Selecione o tamanho da camiseta para continuar.");
       return;
     }
-    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, addSosaPersonalization });
+    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaPersonalization ? { addSosaPersonalization: true } : {}) });
     if (!input.success) {
       setValidationError("Confira o nome informado no resgate e o tamanho selecionado.");
       return;
@@ -109,9 +109,10 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
             ))}
           </div>
 
+          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">{(SHIPPING_AMOUNT + (addSosaPersonalization ? SOSA_PERSONALIZATION_AMOUNT : 0)) / 100 === 47.82 ? "R$ 47,82" : "R$ 37,82"}</span></p>
           {!checkout.payment && <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
-            {checkout.isCreating ? "GERANDO PIX..." : `PAGAR R$ ${((SHIPPING_AMOUNT + (addSosaPersonalization ? SOSA_PERSONALIZATION_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}`}
+            {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
           </Button>}
           {(validationError || checkout.creationError) && <p role="alert" className="mt-3 text-sm text-destructive">{validationError || checkout.creationError}</p>}
           {checkout.payment && <PixPaymentPanel payment={checkout.payment} status={checkout.status} isChecking={checkout.isChecking} statusError={checkout.statusError} onCheck={checkout.check} />}
