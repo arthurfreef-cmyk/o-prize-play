@@ -5,9 +5,13 @@ export function HomeScreen({ onStart, onPrefetch }: { onStart: () => void; onPre
   return (
     <main className="flex min-h-[calc(100svh-5rem)] flex-col bg-white text-center text-neutral-950">
       <section className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center px-4 pb-6 pt-6 sm:px-6 sm:pb-8 sm:pt-12">
-        <h1 className="mb-4 text-[25px] sm:mb-5 sm:text-[27px] font-extrabold uppercase leading-tight tracking-tight sm:text-3xl">
-          VOCÊ QUER GANHAR UMA CAMISETA OFICIAL?
+        <h1 className="mb-3 text-[25px] font-extrabold leading-tight tracking-tight text-[#087A3D] sm:mb-4 sm:text-3xl">
+          Olá, Campeão Paulista e da América!
         </h1>
+
+        <h2 className="mb-4 text-[25px] sm:mb-5 sm:text-[27px] font-extrabold uppercase leading-tight tracking-tight sm:text-3xl">
+          VOCÊ QUER GANHAR UMA CAMISETA OFICIAL?
+        </h2>
 
         <p className="mb-5 text-base leading-relaxed sm:mb-7 sm:text-[19px] leading-[1.42]">
           O Verdão decidiu <strong>doar 2.500 camisetas oficiais</strong> para os torcedores que conseguirem provar que sabem sobre a história do Palmeiras!
