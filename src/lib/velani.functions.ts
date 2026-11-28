@@ -23,7 +23,7 @@ export const createVelaniPayment = createServerFn({ method: "POST" })
     try {
       const intent = intentSchema.parse(await verifyCapability(data.token, secret));
       const charge = await createPixCharge(credentials, buildShippingCharge(intent));
-      const token = await signCapability({ kind: "receipt", id: charge.orderId, amount: intent.addSosaPersonalization ? 3782 + 1000 : 3782, exp: Date.now() + 24 * 60 * 60 * 1000 }, secret);
+      const token = await signCapability({ kind: "receipt", id: charge.orderId, amount: 3782 + (intent.addSosaPersonalization === true ? 1000 : 0), exp: Date.now() + 24 * 60 * 60 * 1000 }, secret);
       return { ok: true, data: { token, pixCode: charge.pixCode, expiresAt: charge.expiresAt, status: "pending" } };
     } catch (error) {
       return { ok: false, status: error instanceof PaymentError ? error.status : 400, error: error instanceof PaymentError ? error.message : "Não foi possível gerar o PIX. Tente novamente; a mesma cobrança será reutilizada." };
