@@ -14,6 +14,7 @@ import { DeliveryScreen } from "@/components/funnel/DeliveryScreen";
 import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import { questions } from "@/data/funnel";
+import type { Customer } from "@/lib/velani";
 
 export const Route = createFileRoute("/")({
   // Render the interactive funnel in the browser to avoid a server-side render crash
@@ -38,7 +39,7 @@ function Index() {
   const [step, setStep] = useState<Step>("home");
   const [prize, setPrize] = useState<Prize | null>(null);
   const [quizScore, setQuizScore] = useState(0);
-  const [customerName, setCustomerName] = useState("");
+  const [customer, setCustomer] = useState<Customer | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -74,9 +75,9 @@ function Index() {
       )}
       {step === "wheel" && <WheelScreen score={quizScore} onWin={(p) => { setPrize(p); setStep("result"); }} />}
       {step === "result" && prize && <ResultScreen prize={prize} score={quizScore} total={questions.length} onClaim={() => setStep("claim")} />}
-      {step === "claim" && prize && <ClaimScreen prize={prize} onDone={(name) => { setCustomerName(name); setStep("loading"); }} />}
+      {step === "claim" && prize && <ClaimScreen prize={prize} onDone={(data) => { setCustomer(data); setStep("loading"); }} />}
       {step === "loading" && <LoadingScreen onFinish={() => setStep("delivery")} />}
-      {step === "delivery" && prize && <DeliveryScreen prize={prize} customerName={customerName} />}
+      {step === "delivery" && prize && customer && <DeliveryScreen prize={prize} customer={customer} />}
     </div>
   );
 }
