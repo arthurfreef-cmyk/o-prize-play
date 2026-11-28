@@ -14,8 +14,8 @@ export function AnalysisScreen({ score, total, onFinish }: { score: number; tota
   useEffect(() => {
     if (phase !== "transition") return;
     const transitionTimer = window.setTimeout(() => {
-      if (score >= 3) setPhase("preparing");
-      else onFinish(false);
+      // Todas as respostas concluem o desafio e liberam a roleta.
+      setPhase("preparing");
     }, 550);
     return () => window.clearTimeout(transitionTimer);
   }, [phase, score, onFinish]);
@@ -35,7 +35,7 @@ export function AnalysisScreen({ score, total, onFinish }: { score: number; tota
       </header>
 
       <section
-        className={`flex flex-1 flex-col items-center pt-[clamp(48px,10svh,120px)] sm:pt-[clamp(80px,14vh,150px)] transition-all duration-500 ease-in-out ${transitioning ? "translate-y-3 scale-95 opacity-0" : "translate-y-0 scale-100 opacity-100"}`}
+        className={`flex min-h-0 flex-1 flex-col items-center justify-center py-8 transition-all duration-500 ease-in-out ${transitioning ? "translate-y-3 scale-95 opacity-0" : "translate-y-0 scale-100 opacity-100"}`}
         aria-live="polite"
       >
         <div
@@ -61,8 +61,8 @@ export function AnalysisScreen({ score, total, onFinish }: { score: number; tota
 
       <p className="mx-auto mb-4 mt-6 max-w-md px-1 text-base sm:mb-5 sm:mt-8 sm:text-[17px] font-semibold leading-relaxed text-neutral-800">
         {phase === "preparing"
-          ? "Sua pontuação foi confirmada. Você atingiu a pontuação mínima e a roleta está sendo preparada!"
-          : "Caso você tenha acertado pelo menos 3 perguntas será automaticamente redirecionado!"}
+          ? "Suas respostas foram registradas e a roleta está sendo preparada!"
+          : "Estamos concluindo seu desafio e preparando a próxima etapa."}
       </p>
 
       <footer className="flex min-h-[54px] w-full shrink-0 items-center justify-center bg-[#075B32] px-3 py-3 text-center text-sm sm:py-4 sm:text-[16px] font-semibold text-white">
