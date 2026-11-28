@@ -14,6 +14,8 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   const [showPersonalization, setShowPersonalization] = useState(false);
   const [addSosaName, setAddSosaName] = useState(false);
   const [addSosaNumber, setAddSosaNumber] = useState(false);
+  const [customName, setCustomName] = useState("");
+  const [customNumber, setCustomNumber] = useState("");
   const [validationError, setValidationError] = useState("");
   const checkout = useVelaniCheckout();
   const navigate = useNavigate();
@@ -29,7 +31,15 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
       setValidationError("Selecione o tamanho da camiseta para continuar.");
       return;
     }
-    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaName ? { addSosaName: true } : {}), ...(addSosaNumber ? { addSosaNumber: true } : {}) });
+    if (addSosaName && !customName.trim()) {
+      setValidationError("Digite o nome que deseja personalizar na camiseta.");
+      return;
+    }
+    if (addSosaNumber && !customNumber) {
+      setValidationError("Digite o número que deseja personalizar na camiseta.");
+      return;
+    }
+    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaName ? { addSosaName: true, customName: customName.trim() } : {}), ...(addSosaNumber ? { addSosaNumber: true, customNumber } : {}) });
     if (!input.success) {
       setValidationError("Confira o nome informado no resgate e o tamanho selecionado.");
       return;
