@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import logo from "@/assets/palmeiras-logo.png";
 import { Loader2 } from "lucide-react";
-import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL } from "@/lib/velani";
+import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, type Customer } from "@/lib/velani";
 import { useVelaniCheckout } from "@/hooks/use-velani-checkout";
 import { PixPaymentPanel } from "./PixPaymentPanel";
 import { cn } from "@/lib/utils";
 
-export function DeliveryScreen({ prize, customerName }: { prize: Prize; customerName: string }) {
+export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
   const [size, setSize] = useState<string>("");
   const [validationError, setValidationError] = useState("");
   const checkout = useVelaniCheckout();
@@ -26,7 +26,7 @@ export function DeliveryScreen({ prize, customerName }: { prize: Prize; customer
       setValidationError("Selecione o tamanho da camiseta para continuar.");
       return;
     }
-    const input = checkoutInputSchema.safeParse({ customerName, prizeId: prize.id, size });
+    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size });
     if (!input.success) {
       setValidationError("Confira o nome informado no resgate e o tamanho selecionado.");
       return;
