@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils";
 
 export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
   const [size, setSize] = useState<string>("");
-  const [showPersonalization, setShowPersonalization] = useState(false);\n  const [addSosaName, setAddSosaName] = useState(false);\n  const [addSosaNumber, setAddSosaNumber] = useState(false);
+  const [showPersonalization, setShowPersonalization] = useState(false);
+  const [addSosaName, setAddSosaName] = useState(false);
+  const [addSosaNumber, setAddSosaNumber] = useState(false);
   const [validationError, setValidationError] = useState("");
   const checkout = useVelaniCheckout();
   const navigate = useNavigate();
