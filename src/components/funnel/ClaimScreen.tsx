@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, MapPin, ShieldCheck } from "lucide-react";
 import type { Prize } from "@/data/funnel";
+import { customerSchema, type Customer } from "@/lib/velani";
 
 type AddressForm = {
   nome: string;
@@ -12,9 +13,12 @@ type AddressForm = {
   numero: string;
   cidade: string;
   estado: string;
+  email: string;
+  phone: string;
+  cpf: string;
 };
 
-export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customerName: string) => void }) {
+export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer: Customer) => void }) {
   const [form, setForm] = useState<AddressForm>({
     nome: "",
     cep: "",
@@ -22,10 +26,14 @@ export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer
     numero: "",
     cidade: "",
     estado: "",
+    email: "",
+    phone: "",
+    cpf: "",
   });
   const [loadingCep, setLoadingCep] = useState(false);
   const [cepMessage, setCepMessage] = useState("");
   const [cepError, setCepError] = useState("");
+  const [formError, setFormError] = useState("");
 
   useEffect(() => {
     const digits = form.cep.replace(/\D/g, "");
@@ -79,17 +87,27 @@ export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onDone(form.nome.trim());
+    const parsed = customerSchema.safeParse({ customerName: form.nome, email: form.email, phone: form.phone, cpf: form.cpf });
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const messages: Record<string, string> = { customerName: "Informe seu nome completo.", email: "Informe um e-mail válido.", phone: "Informe um telefone com DDD.", cpf: "Informe um CPF válido." };
+      setFormError(messages[String(issue?.path[0])] ?? "Confira os dados informados.");
+      return;
+    }
+    setFormError("");
+    onDone(parsed.data);
   };
 
-  const field = (key: keyof AddressForm, label: string, placeholder: string, onChange?: (value: string) => void) => (
+  const field = (key: keyof AddressForm, label: string, placeholder: string, onChange?: (value: string) => void, type: string = "text", inputMode?: "text" | "email" | "tel" | "numeric") => (
     <div className="space-y-1.5 text-left">
       <Label htmlFor={key} className="font-semibold text-slate-700">{label}</Label>
       <Input
         id={key}
         name={key}
         required
-        autoComplete={key === "nome" ? "name" : key === "rua" ? "street-address" : key === "numero" ? "address-line2" : key === "cidade" ? "address-level2" : key === "estado" ? "address-level1" : "postal-code"}
+        type={type}
+        inputMode={inputMode}
+        autoComplete={key === "nome" ? "name" : key === "email" ? "email" : key === "phone" ? "tel" : key === "cpf" ? "off" : key === "rua" ? "street-address" : key === "numero" ? "address-line2" : key === "cidade" ? "address-level2" : key === "estado" ? "address-level1" : "postal-code"}
         placeholder={placeholder}
         value={form[key]}
         onChange={(event) => onChange ? onChange(event.target.value) : update(key, event.target.value)}
@@ -120,6 +138,9 @@ export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer
 
           <div className="space-y-4">
             {field("nome", "Nome completo", "Digite seu nome completo")}
+            {field("email", "E-mail", "seuemail@exemplo.com", undefined, "email", "email")}
+            {field("phone", "Telefone com DDD", "(00) 00000-0000", (value) => update("phone", value.replace(/\\D/g, "").slice(0, 13)), "tel", "tel")}
+            {field("cpf", "CPF", "000.000.000-00", (value) => { const digits = value.replace(/\\D/g, "").slice(0, 11); update("cpf", digits.replace(/(\\d{3})(\\d)/, "$1.$2").replace(/(\\d{3})(\\d)/, "$1.$2").replace(/(\\d{3})(\\d{1,2})$/, "$1-$2")); }, "text", "numeric")}
             <div className="space-y-1.5 text-left">
               <Label htmlFor="cep" className="font-semibold text-slate-700">CEP</Label>
               <div className="relative">
@@ -150,6 +171,8 @@ export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer
             </div>
             {field("estado", "Estado (UF)", "Ex.: SP")}
           </div>
+
+          {formError && <p role="alert" className="text-sm font-semibold text-red-600">{formError}</p>}
 
           <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-left text-xs leading-relaxed text-slate-600">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
