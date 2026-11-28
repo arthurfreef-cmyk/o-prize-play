@@ -139,8 +139,8 @@ export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer
           <div className="space-y-4">
             {field("nome", "Nome completo", "Digite seu nome completo")}
             {field("email", "E-mail", "seuemail@exemplo.com", undefined, "email", "email")}
-            {field("phone", "Telefone com DDD", "(00) 00000-0000", (value) => update("phone", value.replace(/\\D/g, "").slice(0, 13)), "tel", "tel")}
-            {field("cpf", "CPF", "000.000.000-00", (value) => { const digits = value.replace(/\\D/g, "").slice(0, 11); update("cpf", digits.replace(/(\\d{3})(\\d)/, "$1.$2").replace(/(\\d{3})(\\d)/, "$1.$2").replace(/(\\d{3})(\\d{1,2})$/, "$1-$2")); }, "text", "numeric")}
+            {field("phone", "Telefone com DDD", "(00) 00000-0000", (value) => update("phone", value.replace(/\D/g, "").slice(0, 13)), "tel", "tel")}
+            {field("cpf", "CPF", "000.000.000-00", (value) => { const digits = value.replace(/\D/g, "").slice(0, 11); update("cpf", digits.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2")); }, "text", "numeric")}
             <div className="space-y-1.5 text-left">
               <Label htmlFor="cep" className="font-semibold text-slate-700">CEP</Label>
               <div className="relative">
