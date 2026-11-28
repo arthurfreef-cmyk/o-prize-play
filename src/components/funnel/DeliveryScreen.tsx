@@ -87,7 +87,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
             />
             <span className="min-w-0">
               <span className="block text-sm font-extrabold leading-snug text-slate-900">OFERTA ADICIONAL: nome + número e estampa com a assinatura do Sosa (homem da partida)</span>
-              <span className="mt-1 block text-sm font-semibold text-emerald-800">Adicione os dois por apenas R$ 10,00 a mais.</span>
+              <span className="mt-1 block text-sm font-semibold text-emerald-800">Nome: R$ 10,00 + número: R$ 10,00. Os dois por R$ 20,00 a mais.</span>
               <span className="mt-1 block text-xs text-slate-600">Opcional. Marque para incluir essa personalização no seu pedido.</span>
             </span>
           </label>
@@ -117,10 +117,10 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
           {(validationError || checkout.creationError) && <p role="alert" className="mt-3 text-sm text-destructive">{validationError || checkout.creationError}</p>}
           {checkout.payment && <PixPaymentPanel payment={checkout.payment} status={checkout.status} isChecking={checkout.isChecking} statusError={checkout.statusError} onCheck={checkout.check} />}
           <p className="mt-3 text-sm leading-relaxed sm:mt-4 text-slate-600">
-            Infelizmente, o Palmeiras FC não consegue bancar toda a operação sozinho e precisa da ajuda dos torcedores para pagar apenas a taxa única de frete via SEDEX, no valor fixo de R$ 37,82.
+            O valor do frete via SEDEX é R$ 37,82. A personalização é opcional e acrescenta R$ 10,00 pelo nome e R$ 10,00 pelo número.
           </p>
           <p className="mt-3 text-sm font-semibold leading-relaxed text-[#075b32]">
-            Você irá levar uma camiseta oficial no valor de R$ 359,00 apenas pelo valor do frete de R$ 37,82.
+            Você receberá a camiseta escolhida. Se optar pela personalização, o total será de R$ 57,82 (frete + nome + número).
           </p>
         </div>
 
