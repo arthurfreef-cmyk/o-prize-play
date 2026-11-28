@@ -27,7 +27,7 @@ export type Customer = z.infer<typeof customerSchema>;
 export const checkoutInputSchema = customerSchema.extend({
   prizeId: z.union([z.literal(0), z.literal(2), z.literal(3), z.literal(4)]),
   size: z.enum(shirtSizes),
-  addSosaPersonalization: z.boolean().default(false),
+  addSosaPersonalization: z.boolean().optional(),
 });
 export const paymentStatusSchema = z.enum(["pending", "processing", "paid", "failed", "expired", "refunded"]);
 export const paymentSchema = z.object({
