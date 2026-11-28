@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import logo from "@/assets/palmeiras-logo.png";
 import { Loader2 } from "lucide-react";
-import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_PERSONALIZATION_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/velani";
+import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/velani";
 import { useVelaniCheckout } from "@/hooks/use-velani-checkout";
 import { PixPaymentPanel } from "./PixPaymentPanel";
 import { cn } from "@/lib/utils";
 
 export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
   const [size, setSize] = useState<string>("");
-  const [addSosaPersonalization, setAddSosaPersonalization] = useState(false);
+  const [showPersonalization, setShowPersonalization] = useState(false);\n  const [addSosaName, setAddSosaName] = useState(false);\n  const [addSosaNumber, setAddSosaNumber] = useState(false);
   const [validationError, setValidationError] = useState("");
   const checkout = useVelaniCheckout();
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
       setValidationError("Selecione o tamanho da camiseta para continuar.");
       return;
     }
-    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaPersonalization ? { addSosaPersonalization: true } : {}) });
+    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaName ? { addSosaName: true } : {}), ...(addSosaNumber ? { addSosaNumber: true } : {}) });
     if (!input.success) {
       setValidationError("Confira o nome informado no resgate e o tamanho selecionado.");
       return;
@@ -77,20 +77,39 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
         </div>
 
         <div className="mt-5 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-[0_10px_30px_rgba(4,55,31,0.08)]">
-          <label className="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-left shadow-sm">
-            <input
-              type="checkbox"
-              checked={addSosaPersonalization}
+          <div className="mb-5">
+            <Button
+              type="button"
+              variant="outline"
               disabled={checkout.isCreating || checkout.payment !== null}
-              onChange={(event) => setAddSosaPersonalization(event.target.checked)}
-              className="mt-1 h-5 w-5 shrink-0 accent-[#087a45]"
-            />
-            <span className="min-w-0">
-              <span className="block text-sm font-extrabold leading-snug text-slate-900">OFERTA ADICIONAL: nome + número e estampa com a assinatura do Sosa (homem da partida)</span>
-              <span className="mt-1 block text-sm font-semibold text-emerald-800">Nome: R$ 10,00 + número: R$ 10,00. Os dois por R$ 20,00 a mais.</span>
-              <span className="mt-1 block text-xs text-slate-600">Opcional. Marque para incluir essa personalização no seu pedido.</span>
-            </span>
-          </label>
+              onClick={() => setShowPersonalization((current) => !current)}
+              aria-expanded={showPersonalization}
+              className="h-10 w-full justify-between rounded-lg border border-emerald-700 bg-white px-3 text-sm font-bold text-[#075b32] hover:bg-emerald-50"
+            >
+              <span>Adicionar personalização (opcional)</span>
+              <span className="text-xs font-extrabold">{showPersonalization ? "FECHAR −" : "VER OFERTAS +"}</span>
+            </Button>
+            {showPersonalization && (
+              <div className="mt-2 space-y-2 rounded-lg border border-emerald-100 bg-emerald-50/60 p-3">
+                <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
+                  <input type="checkbox" checked={addSosaName} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddSosaName(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold text-[#075b32]">Nome personalizado</span>
+                    <span className="block text-xs text-slate-600">Personalização com a assinatura do Sosa</span>
+                  </span>
+                  <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
+                  <input type="checkbox" checked={addSosaNumber} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddSosaNumber(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold text-[#075b32]">Número personalizado</span>
+                    <span className="block text-xs text-slate-600">Personalização com a assinatura do Sosa</span>
+                  </span>
+                  <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
+                </label>
+              </div>
+            )}
+          </div>
 
           <h2 className="text-center text-lg font-black text-slate-900">Escolha o tamanho da sua camiseta</h2>
           <div className="mt-4 grid grid-cols-5 gap-1.5 sm:gap-2" role="group" aria-label="Tamanho da camiseta">
@@ -109,7 +128,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
             ))}
           </div>
 
-          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaPersonalization ? SOSA_PERSONALIZATION_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
+          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
           {!checkout.payment && <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
             {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
@@ -117,10 +136,10 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
           {(validationError || checkout.creationError) && <p role="alert" className="mt-3 text-sm text-destructive">{validationError || checkout.creationError}</p>}
           {checkout.payment && <PixPaymentPanel payment={checkout.payment} status={checkout.status} isChecking={checkout.isChecking} statusError={checkout.statusError} onCheck={checkout.check} />}
           <p className="mt-3 text-sm leading-relaxed sm:mt-4 text-slate-600">
-            O valor do frete via SEDEX é R$ 37,82. A personalização é opcional e acrescenta R$ 10,00 pelo nome e R$ 10,00 pelo número.
+            O frete via SEDEX custa R$ 37,82. Cada personalização é opcional e custa R$ 10,00.
           </p>
           <p className="mt-3 text-sm font-semibold leading-relaxed text-[#075b32]">
-            Você receberá a camiseta escolhida. Se optar pela personalização, o total será de R$ 57,82 (frete + nome + número).
+            Você pode escolher apenas o nome, apenas o número ou as duas personalizações.
           </p>
         </div>
 
