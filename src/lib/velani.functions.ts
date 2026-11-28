@@ -22,8 +22,9 @@ export const createVelaniPayment = createServerFn({ method: "POST" })
     if (!secret || !credentials) return { ok: false, status: 503, error: "O pagamento ainda não está disponível." };
     try {
       const intent = intentSchema.parse(await verifyCapability(data.token, secret));
-      const charge = await createPixCharge(credentials, buildShippingCharge(intent));
-      const token = await signCapability({ kind: "receipt", id: charge.orderId, amount: 3782 + (intent.addSosaPersonalization === true ? 1000 : 0), exp: Date.now() + 24 * 60 * 60 * 1000 }, secret);
+      const chargeBody = buildShippingCharge(intent);
+      const charge = await createPixCharge(credentials, chargeBody);
+      const token = await signCapability({ kind: "receipt", id: charge.orderId, amount: chargeBody.items[0]!.value, exp: Date.now() + 24 * 60 * 60 * 1000 }, secret);
       return { ok: true, data: { token, pixCode: charge.pixCode, expiresAt: charge.expiresAt, status: "pending" } };
     } catch (error) {
       return { ok: false, status: error instanceof PaymentError ? error.status : 400, error: error instanceof PaymentError ? error.message : "Não foi possível gerar o PIX. Tente novamente; a mesma cobrança será reutilizada." };
