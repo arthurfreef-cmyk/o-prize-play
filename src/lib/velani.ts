@@ -3,8 +3,27 @@ import { z } from "zod";
 export const SHIPPING_AMOUNT = 3782;
 export const SHIPPING_LABEL = "R$ 37,82";
 export const shirtSizes = ["P", "M", "G", "GG", "G1"] as const;
-export const checkoutInputSchema = z.object({
+/** Valid Brazilian CPF check digits. */
+export function isValidCpf(value: string): boolean {
+  const d = value.replace(/\D/g, "");
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const digit = (len: number) => {
+    let sum = 0;
+    for (let i = 0; i < len; i++) sum += Number(d[i]) * (len + 1 - i);
+    const rest = (sum * 10) % 11;
+    return rest === 10 ? 0 : rest;
+  };
+  return digit(9) === Number(d[9]) && digit(10) === Number(d[10]);
+}
+/** Customer data the payment provider requires for every PIX charge. */
+export const customerSchema = z.object({
   customerName: z.string().trim().min(3).max(120),
+  email: z.string().trim().email().max(160),
+  phone: z.string().transform((v) => v.replace(/\D/g, "")).pipe(z.string().min(10).max(13)),
+  cpf: z.string().transform((v) => v.replace(/\D/g, "")).refine(isValidCpf, "CPF inválido"),
+});
+export type Customer = z.infer<typeof customerSchema>;
+export const checkoutInputSchema = customerSchema.extend({
   prizeId: z.union([z.literal(0), z.literal(2), z.literal(3), z.literal(4)]),
   size: z.enum(shirtSizes),
 });

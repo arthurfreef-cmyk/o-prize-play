@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customerSchema } from "./velani";
 
 /** Upsell prices live here (in cents) so the server — never the browser — decides what is charged. */
 export const upsellSlugs = ["upsell1", "upsell2", "upsell3", "upsell4", "upsell5"] as const;
@@ -19,10 +20,7 @@ export function isUpsellSlug(value: string): value is UpsellSlug {
   return (upsellSlugs as readonly string[]).includes(value);
 }
 
-export const upsellCheckoutInputSchema = z.object({
-  offer: upsellSlugSchema,
-  customerName: z.string().trim().min(3).max(120),
-});
+export const upsellCheckoutInputSchema = customerSchema.extend({ offer: upsellSlugSchema });
 export type UpsellCheckoutInput = z.infer<typeof upsellCheckoutInputSchema>;
 export const upsellIntentSchema = upsellCheckoutInputSchema.extend({ kind: z.literal("upsell"), key: z.string().uuid(), exp: z.number() });
 export const upsellReceiptSchema = z.object({ kind: z.literal("upsell-receipt"), id: z.string().uuid(), amount: z.number().int().positive(), exp: z.number() });

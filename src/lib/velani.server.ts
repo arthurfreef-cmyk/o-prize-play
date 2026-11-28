@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SHIPPING_AMOUNT, type CheckoutInput } from "./velani";
+import { SHIPPING_AMOUNT, type CheckoutInput, type PaymentStatus } from "./velani";
 
 const BASE_URL = "https://connector-gateway.lovable.dev/udc_velani_pagamentos/api/v1/api-gateway";
 const prizeNames: Record<CheckoutInput["prizeId"], string> = {
@@ -8,43 +8,70 @@ const prizeNames: Record<CheckoutInput["prizeId"], string> = {
 };
 export interface VelaniCredentials { gatewayKey: string; connectionKey: string }
 
-export function buildShippingCharge(input: CheckoutInput, key: string) {
+/** Fruitfy product that receives every funnel charge (shipping and upsells); price is set per charge. */
+export const FRUITFY_PRODUCT_ID = "a32e191e-0e17-4b25-8ce1-71f49aae8526";
+const FRUITFY_URL = "https://api.fruitfy.io/api";
+
+type ChargeCustomer = { customerName: string; email: string; phone: string; cpf: string };
+/** Charge body; the amount always comes from server constants, never from the browser. */
+export function buildCharge(customer: ChargeCustomer, amount: number) {
   return {
-    amount: SHIPPING_AMOUNT, paymentMethod: "pix", customer: { name: input.customerName },
-    externalId: key,
-    description: `Frete SEDEX — ${prizeNames[input.prizeId]} — tamanho ${input.size}`,
-    items: [{ title: "Frete SEDEX", unitPrice: SHIPPING_AMOUNT, quantity: 1 }],
+    name: customer.customerName, email: customer.email, phone: customer.phone, cpf: customer.cpf,
+    items: [{ id: FRUITFY_PRODUCT_ID, value: amount, quantity: 1 }],
   };
 }
+export function buildShippingCharge(input: CheckoutInput) { return buildCharge(input, SHIPPING_AMOUNT); }
 
-export class VelaniError extends Error {
+export class PaymentError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
+export interface FruitfyCredentials { token: string; storeId: string }
+export function fruitfyCredentials(): FruitfyCredentials | null {
+  const token = process.env["FRUITFY_API_TOKEN"];
+  const storeId = process.env["FRUITFY_STORE_ID"];
+  return token && storeId ? { token, storeId } : null;
+}
 
-/** The connection supplies x-api-key upstream; credentials never leave the server. */
-export async function requestVelani(path: string, credentials: VelaniCredentials, body?: unknown, idempotencyKey?: string): Promise<unknown> {
-  const headers: Record<string, string> = {
-    Authorization: `Bearer ${credentials.gatewayKey}`,
-    "X-Connection-Api-Key": credentials.connectionKey,
-    "Content-Type": "application/json",
-  };
-  if (idempotencyKey) headers["x-idempotency-key"] = idempotencyKey;
-  const response = await fetch(`${BASE_URL}${path}`, {
-    method: body ? "POST" : "GET", headers, redirect: "manual",
-    ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(20000),
+async function requestFruitfy(path: string, credentials: FruitfyCredentials, body?: unknown): Promise<unknown> {
+  const response = await fetch(`${FRUITFY_URL}${path}`, {
+    method: body ? "POST" : "GET", redirect: "manual", signal: AbortSignal.timeout(20000),
+    headers: { Authorization: `Bearer ${credentials.token}`, "Store-Id": credentials.storeId, Accept: "application/json", "Content-Type": "application/json" },
+    ...(body ? { body: JSON.stringify(body) } : {}),
   });
   const raw = await response.text();
   let payload: unknown;
-  try { payload = JSON.parse(raw); } catch { throw new VelaniError(response.status, "A Velani retornou uma resposta inválida."); }
-  const envelope = z.object({ success: z.boolean().optional(), data: z.unknown().optional(), error: z.unknown().optional() }).safeParse(payload);
-  if (!response.ok || !envelope.success || envelope.data.success !== true) {
-    const detail = envelope.success ? z.object({ message: z.string() }).safeParse(envelope.data.error) : null;
-    // Only log the provider error message, never transaction/customer data or headers.
-    const message = detail?.success ? detail.data.message : "Não foi possível concluir a solicitação na Velani.";
-    console.error("Velani request failed", response.status, message);
-    throw new VelaniError(response.status, message);
+  try { payload = JSON.parse(raw); } catch { throw new PaymentError(response.status, "O pagamento retornou uma resposta inválida."); }
+  const envelope = z.object({ success: z.boolean(), message: z.string().optional(), data: z.unknown().optional(), errors: z.record(z.string(), z.array(z.string())).optional() }).safeParse(payload);
+  if (!response.ok || !envelope.success || !envelope.data.success) {
+    const fieldError = envelope.success ? Object.values(envelope.data.errors ?? {})[0]?.[0] : undefined;
+    const message = fieldError ?? (envelope.success ? envelope.data.message : undefined) ?? "Não foi possível concluir o pagamento.";
+    // Log only the provider message, never customer data or headers.
+    console.error("Fruitfy request failed", response.status, message);
+    throw new PaymentError(response.status, message);
   }
   return envelope.data.data;
+}
+
+const chargeSchema = z.object({
+  order_id: z.string().min(1), amount: z.number(),
+  pix: z.object({ code: z.string().min(1), expires_at: z.string() }),
+});
+export async function createPixCharge(credentials: FruitfyCredentials, body: ReturnType<typeof buildCharge>) {
+  const charge = chargeSchema.parse(await requestFruitfy("/pix/charge", credentials, body));
+  const expected = body.items[0]?.value;
+  if (charge.amount !== expected) throw new PaymentError(502, "Valor da cobrança divergente.");
+  return { orderId: charge.order_id, pixCode: charge.pix.code, expiresAt: new Date(charge.pix.expires_at).toISOString() };
+}
+
+const statusMap: Record<string, PaymentStatus> = {
+  waiting_payment: "pending", pending: "pending", processing: "processing", paid: "paid", approved: "paid",
+  canceled: "expired", cancelled: "expired", expired: "expired", refunded: "refunded", failed: "failed", refused: "failed",
+};
+export async function getOrderStatus(credentials: FruitfyCredentials, orderId: string, amount: number): Promise<PaymentStatus> {
+  const order = z.object({ uuid: z.string(), status: z.string(), total_gross_amount: z.number() })
+    .parse(await requestFruitfy(`/order/${encodeURIComponent(orderId)}`, credentials));
+  if (order.uuid !== orderId || order.total_gross_amount !== amount) throw new PaymentError(502, "Pedido divergente.");
+  return statusMap[order.status] ?? "processing";
 }
 
 const encoder = new TextEncoder();
@@ -73,12 +100,4 @@ export async function verifyCapability(token: string, secret: string): Promise<u
     if (expiry.exp <= Date.now()) throw new Error("Expired");
     return payload;
   } catch { throw new Error("Sessão de pagamento inválida ou expirada."); }
-}
-/** Builds an upsell charge; the amount comes from the server-side catalog only. */
-export function buildUpsellCharge(input: { customerName: string }, price: { amount: number; item: string }, key: string) {
-  return {
-    amount: price.amount, paymentMethod: "pix", customer: { name: input.customerName },
-    externalId: key, description: price.item,
-    items: [{ title: price.item, unitPrice: price.amount, quantity: 1 }],
-  };
 }
