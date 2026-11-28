@@ -123,7 +123,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function MetaPixelTracker() {
   const pageKey = useRouterState({
-    select: (state) => state.location.pathname + state.location.search,
+    select: (state) => state.location.pathname + state.location.searchStr,
   });
 
   useEffect(() => {
@@ -138,13 +138,19 @@ function MetaPixelTracker() {
     };
 
     if (!pixelWindow.fbq) {
-      const fbq = ((...args: (string | number)[]) => {
+      type Fbq = ((...args: (string | number)[]) => void) & {
+        callMethod?: (...args: (string | number)[]) => void;
+        queue?: unknown[];
+        loaded?: boolean;
+        version?: string;
+      };
+      const fbq: Fbq = (...args: (string | number)[]) => {
         if (fbq.callMethod) {
           fbq.callMethod(...args);
         } else {
           fbq.queue?.push(args);
         }
-      }) as NonNullable<typeof pixelWindow.fbq>;
+      };
       fbq.queue = [];
       fbq.loaded = true;
       fbq.version = "2.0";
@@ -182,7 +188,7 @@ function UTMifyTracker() {
     script.src = scriptUrl;
     script.async = true;
     script.defer = true;
-    script.dataset.utmify = "true";
+    script.dataset["utmify"] = "true";
     (document.head || document.documentElement).appendChild(script);
   }, []);
 
