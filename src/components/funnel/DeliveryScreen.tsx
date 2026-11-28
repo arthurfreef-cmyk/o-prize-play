@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import logo from "@/assets/palmeiras-logo.png";
 import { Loader2 } from "lucide-react";
-import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, type Customer } from "@/lib/velani";
+import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_PERSONALIZATION_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/velani";
 import { useVelaniCheckout } from "@/hooks/use-velani-checkout";
 import { PixPaymentPanel } from "./PixPaymentPanel";
 import { cn } from "@/lib/utils";
 
 export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
   const [size, setSize] = useState<string>("");
+  const [addSosaPersonalization, setAddSosaPersonalization] = useState(false);
   const [validationError, setValidationError] = useState("");
   const checkout = useVelaniCheckout();
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
       setValidationError("Selecione o tamanho da camiseta para continuar.");
       return;
     }
-    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size });
+    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, addSosaPersonalization });
     if (!input.success) {
       setValidationError("Confira o nome informado no resgate e o tamanho selecionado.");
       return;
@@ -76,6 +77,21 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
         </div>
 
         <div className="mt-5 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-[0_10px_30px_rgba(4,55,31,0.08)]">
+          <label className="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-left shadow-sm">
+            <input
+              type="checkbox"
+              checked={addSosaPersonalization}
+              disabled={checkout.isCreating || checkout.payment !== null}
+              onChange={(event) => setAddSosaPersonalization(event.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 accent-[#087a45]"
+            />
+            <span className="min-w-0">
+              <span className="block text-sm font-extrabold leading-snug text-slate-900">OFERTA ADICIONAL: nome + número e estampa com a assinatura do Sosa (homem da partida)</span>
+              <span className="mt-1 block text-sm font-semibold text-emerald-800">Adicione os dois por apenas R$ 10,00 a mais.</span>
+              <span className="mt-1 block text-xs text-slate-600">Opcional. Marque para incluir essa personalização no seu pedido.</span>
+            </span>
+          </label>
+
           <h2 className="text-center text-lg font-black text-slate-900">Escolha o tamanho da sua camiseta</h2>
           <div className="mt-4 grid grid-cols-5 gap-1.5 sm:gap-2" role="group" aria-label="Tamanho da camiseta">
             {shirtSizes.map((item) => (
@@ -95,7 +111,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
 
           {!checkout.payment && <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
-            {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
+            {checkout.isCreating ? "GERANDO PIX..." : `PAGAR R$ ${((SHIPPING_AMOUNT + (addSosaPersonalization ? SOSA_PERSONALIZATION_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}`}
           </Button>}
           {(validationError || checkout.creationError) && <p role="alert" className="mt-3 text-sm text-destructive">{validationError || checkout.creationError}</p>}
           {checkout.payment && <PixPaymentPanel payment={checkout.payment} status={checkout.status} isChecking={checkout.isChecking} statusError={checkout.statusError} onCheck={checkout.check} />}
