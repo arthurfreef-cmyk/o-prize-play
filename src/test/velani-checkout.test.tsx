@@ -14,10 +14,11 @@ vi.mock("@/lib/velani.functions", () => ({
   prepareVelaniCheckout: api.prepare, createVelaniPayment: api.create, getVelaniPaymentStatus: api.status,
 }));
 const prize = { id: 0, label: "Camisa I", name: "Camisa Palmeiras Puma I 26/27", emoji: "👕", isLoss: false };
+const customer = { customerName: "Arthur Vitorino", email: "arthur@example.com", phone: "11999999999", cpf: "52998224725" };
 const pix = { token: "test-receipt", pixCode: "test-pix-code", expiresAt: "2099-01-01T12:00:00.000Z", status: "pending" as const };
 function showDelivery() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  render(<QueryClientProvider client={client}><DeliveryScreen prize={prize} customerName="Arthur Vitorino" /></QueryClientProvider>);
+  render(<QueryClientProvider client={client}><DeliveryScreen prize={prize} customer={customer} /></QueryClientProvider>);
 }
 beforeEach(() => {
   vi.clearAllMocks();
@@ -30,7 +31,7 @@ afterEach(cleanup);
 
 describe("checkout Velani", () => {
   it("cobra 3782 centavos no servidor, sem aceitar valor enviado pelo navegador", () => {
-    const input = checkoutInputSchema.parse({ customerName: "Arthur Vitorino", prizeId: 0, size: "M", amount: 1 });
+    const input = checkoutInputSchema.parse({ ...customer, prizeId: 0, size: "M", amount: 1 });
     const charge = buildShippingCharge(input, "test-order");
     expect(SHIPPING_AMOUNT).toBe(3782);
     expect(charge.amount).toBe(3782);
@@ -48,7 +49,7 @@ describe("checkout Velani", () => {
     showDelivery();
     fireEvent.click(screen.getByRole("button", { name: /^M$/ }));
     fireEvent.click(screen.getByRole("button", { name: "PAGAR FRETE" }));
-    await waitFor(() => expect(api.prepare).toHaveBeenCalledWith({ data: { customerName: "Arthur Vitorino", prizeId: 0, size: "M" } }));
+    await waitFor(() => expect(api.prepare).toHaveBeenCalledWith({ data: { ...customer, prizeId: 0, size: "M" } }));
     expect(api.create).toHaveBeenCalledWith({ data: { token: "test-intent" } });
     await screen.findByLabelText("Código PIX copia e cola");
     expect(screen.queryByText("Pagamento confirmado")).toBeNull();
@@ -74,10 +75,13 @@ describe("checkout Velani", () => {
     const onDone = vi.fn();
     render(<ClaimScreen prize={prize} onDone={onDone} />);
     fireEvent.change(screen.getByLabelText("Nome completo"), { target: { value: "  Arthur Vitorino  " } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "arthur@example.com" } });
+    fireEvent.change(screen.getByLabelText("Telefone com DDD"), { target: { value: "11999999999" } });
+    fireEvent.change(screen.getByLabelText("CPF"), { target: { value: "52998224725" } });
     const button = screen.getByRole("button", { name: "Continuar com o resgate" });
     const form = button.closest("form");
     if (!form) throw new Error("Claim form missing");
     fireEvent.submit(form);
-    expect(onDone).toHaveBeenCalledWith("Arthur Vitorino");
+    expect(onDone).toHaveBeenCalledWith(customer);
   });
 });
