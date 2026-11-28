@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const SHIPPING_AMOUNT = 3782;
-export const SOSA_PERSONALIZATION_AMOUNT = 2000;
+export const SOSA_NAME_AMOUNT = 1000;
+export const SOSA_NUMBER_AMOUNT = 1000;
 export const SHIPPING_LABEL = "R$ 37,82";
 export const shirtSizes = ["P", "M", "G", "GG", "G1"] as const;
 /** Valid Brazilian CPF check digits. */
@@ -27,7 +28,8 @@ export type Customer = z.infer<typeof customerSchema>;
 export const checkoutInputSchema = customerSchema.extend({
   prizeId: z.union([z.literal(0), z.literal(2), z.literal(3), z.literal(4)]),
   size: z.enum(shirtSizes),
-  addSosaPersonalization: z.boolean().optional(),
+  addSosaName: z.boolean().optional(),
+  addSosaNumber: z.boolean().optional(),
 });
 export const paymentStatusSchema = z.enum(["pending", "processing", "paid", "failed", "expired", "refunded"]);
 export const paymentSchema = z.object({
