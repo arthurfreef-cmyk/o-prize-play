@@ -98,8 +98,8 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
               aria-expanded={showPersonalization}
               className="flex h-auto min-h-10 w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 whitespace-normal rounded-lg border border-emerald-700 bg-white px-2 py-2 text-xs font-bold leading-tight text-[#075b32] hover:bg-emerald-50 sm:justify-between sm:px-3 sm:text-sm"
             >
-              <span>Adicionar personalização (opcional)</span>
-              <span className="text-xs font-extrabold">{showPersonalization ? "FECHAR −" : "VER OFERTAS +"}</span>
+              <span className="min-w-0 flex-1 break-words text-center sm:text-left">Adicionar personalização (opcional)</span>
+              <span className="shrink-0 whitespace-nowrap text-[11px] font-extrabold sm:text-xs">{showPersonalization ? "FECHAR −" : "VER OFERTAS +"}</span>
             </Button>
             {showPersonalization && (
               <div className="mt-2 min-w-0 space-y-2 rounded-lg border border-emerald-100 bg-emerald-50/60 p-2.5 sm:p-3">
