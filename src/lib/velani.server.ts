@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SHIPPING_AMOUNT, type CheckoutInput, type PaymentStatus } from "./velani";
+import { SHIPPING_AMOUNT, SOSA_PERSONALIZATION_AMOUNT, type CheckoutInput, type PaymentStatus } from "./velani";
 
 const BASE_URL = "https://connector-gateway.lovable.dev/udc_velani_pagamentos/api/v1/api-gateway";
 const prizeNames: Record<CheckoutInput["prizeId"], string> = {
@@ -20,7 +20,10 @@ export function buildCharge(customer: ChargeCustomer, amount: number) {
     items: [{ id: FRUITFY_PRODUCT_ID, value: amount, quantity: 1 }],
   };
 }
-export function buildShippingCharge(input: CheckoutInput) { return buildCharge(input, SHIPPING_AMOUNT); }
+export function buildShippingCharge(input: CheckoutInput) {
+  const amount = SHIPPING_AMOUNT + (input.addSosaPersonalization ? SOSA_PERSONALIZATION_AMOUNT : 0);
+  return buildCharge(input, amount);
+}
 
 export class PaymentError extends Error {
   constructor(public status: number, message: string) { super(message); }
