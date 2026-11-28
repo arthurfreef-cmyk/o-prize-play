@@ -21,7 +21,7 @@ export function buildCharge(customer: ChargeCustomer, amount: number) {
   };
 }
 export function buildShippingCharge(input: CheckoutInput) {
-  const amount = SHIPPING_AMOUNT + (input.addSosaPersonalization ? SOSA_PERSONALIZATION_AMOUNT : 0);
+  const amount = SHIPPING_AMOUNT + (input.addSosaPersonalization === true ? SOSA_PERSONALIZATION_AMOUNT : 0);
   return buildCharge(input, amount);
 }
 
