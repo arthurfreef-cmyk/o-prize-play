@@ -7,6 +7,8 @@ import { checkoutInputSchema, SHIPPING_AMOUNT } from "@/lib/velani";
 import { buildShippingCharge } from "@/lib/velani.server";
 
 const api = vi.hoisted(() => ({ prepare: vi.fn(), create: vi.fn(), status: vi.fn() }));
+const nav = vi.hoisted(() => vi.fn());
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => nav }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/velani.functions", () => ({
   prepareVelaniCheckout: api.prepare, createVelaniPayment: api.create, getVelaniPaymentStatus: api.status,
@@ -53,7 +55,8 @@ describe("checkout Velani", () => {
     api.status.mockResolvedValue({ ok: true, data: "paid" });
     await waitFor(() => expect(screen.getByRole("button", { name: "Verificar pagamento" }).hasAttribute("disabled")).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "Verificar pagamento" }));
-    await screen.findByText("Pagamento confirmado");
+    // Only the server-confirmed status sends the customer to the first upsell.
+    await waitFor(() => expect(nav).toHaveBeenCalledWith({ to: "/$slug", params: { slug: "upsell1" } }));
   });
   it("reutiliza o mesmo pedido após falha ao gerar o PIX", async () => {
     api.create.mockResolvedValueOnce({ ok: false, error: "Falha temporária", status: 503 });
