@@ -16,6 +16,9 @@ import type { Prize } from "@/data/funnel";
 import { questions } from "@/data/funnel";
 
 export const Route = createFileRoute("/")({
+  // Render the interactive funnel in the browser to avoid a server-side render crash
+  // preventing the landing page from opening. The visual layout and funnel flow stay unchanged.
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Desafio do Verdão — Roleta Premiada" },
