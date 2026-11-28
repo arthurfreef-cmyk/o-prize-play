@@ -8,12 +8,12 @@ export function LoadingScreen({ onFinish }: { onFinish: () => void }) {
   }, [onFinish]);
 
   return (
-    <main className="flex min-h-[100svh] flex-col bg-white px-3 py-3 sm:px-4 sm:py-4">
+    <main className="flex min-h-[100svh] min-h-[100dvh] flex-col justify-between overflow-x-hidden bg-white px-3 py-3 sm:px-4 sm:py-4">
       <header className="mx-auto flex min-h-[82px] sm:min-h-[106px] w-full max-w-md items-center justify-center bg-[#087a45]">
         <img src={logo} alt="Palmeiras" className="h-[64px] w-[64px] sm:h-[78px] sm:w-[78px] object-contain" />
       </header>
 
-      <section className="flex flex-1 flex-col items-center justify-center pb-10 text-center">
+      <section className="flex min-h-[48svh] flex-1 flex-col items-center justify-center px-2 py-8 text-center">
         <div
           className="h-20 w-20 sm:h-24 sm:w-24 animate-spin rounded-full border-[8px] border-emerald-100 border-t-[#087a45]"
           role="status"
@@ -24,7 +24,7 @@ export function LoadingScreen({ onFinish }: { onFinish: () => void }) {
         </p>
       </section>
 
-      <p className="mb-4 px-2 text-center text-sm sm:mb-6 sm:text-base font-bold text-slate-900">
+      <p className="my-4 px-2 text-center text-sm leading-relaxed sm:my-6 sm:text-base font-bold text-slate-900">
         Aguarde um instante, não feche esta página.
       </p>
 
