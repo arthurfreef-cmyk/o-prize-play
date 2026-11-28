@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const SHIPPING_AMOUNT = 3782;
-export const SOSA_PERSONALIZATION_AMOUNT = 1000;
+export const SOSA_PERSONALIZATION_AMOUNT = 2000;
 export const SHIPPING_LABEL = "R$ 37,82";
 export const shirtSizes = ["P", "M", "G", "GG", "G1"] as const;
 /** Valid Brazilian CPF check digits. */
