@@ -56,7 +56,7 @@ describe("checkout Velani", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Verificar pagamento" }).hasAttribute("disabled")).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "Verificar pagamento" }));
     // Only the server-confirmed status sends the customer to the first upsell.
-    await waitFor(() => expect(nav).toHaveBeenCalledWith({ to: "/$slug", params: { slug: "upsell1" } }));
+    await waitFor(() => expect(nav).toHaveBeenCalledWith({ to: "/upsell1" }));
   });
   it("reutiliza o mesmo pedido após falha ao gerar o PIX", async () => {
     api.create.mockResolvedValueOnce({ ok: false, error: "Falha temporária", status: 503 });

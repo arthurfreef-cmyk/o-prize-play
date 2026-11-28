@@ -1,4 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/palmeiras-logo.png";
 import { isUpsellSlug, upsellPrices, type UpsellSlug } from "@/lib/upsells";
@@ -68,8 +67,8 @@ const offers: Record<UpsellSlug, Offer> = {
   },
 };
 
-function UpsellPage() {
-  const { slug } = Route.useParams();
+/** Shared layout for the upsell offers and the thank-you page. */
+export function UpsellPage({ slug }: { slug: string }) {
   const offer = isUpsellSlug(slug) ? offers[slug] : undefined;
   const price = isUpsellSlug(slug) ? upsellPrices[slug] : null;
 
@@ -142,6 +141,3 @@ function PageFooter() {
   </footer>;
 }
 
-export const Route = createFileRoute("/$slug")({
-  component: UpsellPage,
-});

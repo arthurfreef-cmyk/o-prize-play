@@ -10,43 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SlugRouteImport } from './routes/$slug'
+import { Route as ObrigadoRouteImport } from './routes/obrigado'
+import { Route as Upsell1RouteImport } from './routes/upsell1'
+import { Route as Upsell2RouteImport } from './routes/upsell2'
+import { Route as Upsell3RouteImport } from './routes/upsell3'
+import { Route as Upsell4RouteImport } from './routes/upsell4'
+import { Route as Upsell5RouteImport } from './routes/upsell5'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SlugRoute = SlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
+const ObrigadoRoute = ObrigadoRouteImport.update({
+  id: '/obrigado',
+  path: '/obrigado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell1Route = Upsell1RouteImport.update({
+  id: '/upsell1',
+  path: '/upsell1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell2Route = Upsell2RouteImport.update({
+  id: '/upsell2',
+  path: '/upsell2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell3Route = Upsell3RouteImport.update({
+  id: '/upsell3',
+  path: '/upsell3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell4Route = Upsell4RouteImport.update({
+  id: '/upsell4',
+  path: '/upsell4',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell5Route = Upsell5RouteImport.update({
+  id: '/upsell5',
+  path: '/upsell5',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$slug': typeof SlugRoute
+  '/obrigado': typeof ObrigadoRoute
+  '/upsell1': typeof Upsell1Route
+  '/upsell2': typeof Upsell2Route
+  '/upsell3': typeof Upsell3Route
+  '/upsell4': typeof Upsell4Route
+  '/upsell5': typeof Upsell5Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$slug': typeof SlugRoute
+  '/obrigado': typeof ObrigadoRoute
+  '/upsell1': typeof Upsell1Route
+  '/upsell2': typeof Upsell2Route
+  '/upsell3': typeof Upsell3Route
+  '/upsell4': typeof Upsell4Route
+  '/upsell5': typeof Upsell5Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$slug': typeof SlugRoute
+  '/obrigado': typeof ObrigadoRoute
+  '/upsell1': typeof Upsell1Route
+  '/upsell2': typeof Upsell2Route
+  '/upsell3': typeof Upsell3Route
+  '/upsell4': typeof Upsell4Route
+  '/upsell5': typeof Upsell5Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$slug'
+  fullPaths:
+    | '/'
+    | '/obrigado'
+    | '/upsell1'
+    | '/upsell2'
+    | '/upsell3'
+    | '/upsell4'
+    | '/upsell5'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$slug'
-  id: '__root__' | '/' | '/$slug'
+  to:
+    | '/'
+    | '/obrigado'
+    | '/upsell1'
+    | '/upsell2'
+    | '/upsell3'
+    | '/upsell4'
+    | '/upsell5'
+  id:
+    | '__root__'
+    | '/'
+    | '/obrigado'
+    | '/upsell1'
+    | '/upsell2'
+    | '/upsell3'
+    | '/upsell4'
+    | '/upsell5'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  SlugRoute: typeof SlugRoute
+  ObrigadoRoute: typeof ObrigadoRoute
+  Upsell1Route: typeof Upsell1Route
+  Upsell2Route: typeof Upsell2Route
+  Upsell3Route: typeof Upsell3Route
+  Upsell4Route: typeof Upsell4Route
+  Upsell5Route: typeof Upsell5Route
 }
 
 declare module '@tanstack/react-router' {
@@ -58,11 +130,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$slug': {
-      id: '/$slug'
-      path: '/$slug'
-      fullPath: '/$slug'
-      preLoaderRoute: typeof SlugRouteImport
+    '/obrigado': {
+      id: '/obrigado'
+      path: '/obrigado'
+      fullPath: '/obrigado'
+      preLoaderRoute: typeof ObrigadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell1': {
+      id: '/upsell1'
+      path: '/upsell1'
+      fullPath: '/upsell1'
+      preLoaderRoute: typeof Upsell1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell2': {
+      id: '/upsell2'
+      path: '/upsell2'
+      fullPath: '/upsell2'
+      preLoaderRoute: typeof Upsell2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell3': {
+      id: '/upsell3'
+      path: '/upsell3'
+      fullPath: '/upsell3'
+      preLoaderRoute: typeof Upsell3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell4': {
+      id: '/upsell4'
+      path: '/upsell4'
+      fullPath: '/upsell4'
+      preLoaderRoute: typeof Upsell4RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell5': {
+      id: '/upsell5'
+      path: '/upsell5'
+      fullPath: '/upsell5'
+      preLoaderRoute: typeof Upsell5RouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -70,7 +177,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  SlugRoute: SlugRoute,
+  ObrigadoRoute: ObrigadoRoute,
+  Upsell1Route: Upsell1Route,
+  Upsell2Route: Upsell2Route,
+  Upsell3Route: Upsell3Route,
+  Upsell4Route: Upsell4Route,
+  Upsell5Route: Upsell5Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
