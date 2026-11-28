@@ -17,7 +17,7 @@ export function DeliveryScreen({ prize, customerName }: { prize: Prize; customer
 
   useEffect(() => {
     if (checkout.status === "paid") {
-      void navigate({ to: "/$slug", params: { slug: "upsell-frete" } });
+      void navigate({ to: "/$slug", params: { slug: "upsell1" } });
     }
   }, [checkout.status, navigate]);
 

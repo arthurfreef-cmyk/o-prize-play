@@ -10,13 +10,17 @@ export interface PixPaymentPanelProps {
   isChecking: boolean;
   statusError: string | undefined;
   onCheck: () => void;
+  /** Price shown to the customer; defaults to the shipping fee. */
+  amountLabel?: string;
+  /** What is being paid, e.g. "do frete". */
+  subject?: string;
 }
 const statusLabels: Record<PaymentStatus, string> = {
   pending: "Aguardando pagamento", processing: "Pagamento em processamento",
   paid: "Pagamento confirmado", expired: "PIX expirado", failed: "Pagamento não concluído", refunded: "Pagamento devolvido",
 };
 
-export function PixPaymentPanel({ payment, status, isChecking, statusError, onCheck }: PixPaymentPanelProps) {
+export function PixPaymentPanel({ payment, status, isChecking, statusError, onCheck, amountLabel = SHIPPING_LABEL, subject = "do frete" }: PixPaymentPanelProps) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
   const payable = status === "pending" || status === "processing";
@@ -32,10 +36,10 @@ export function PixPaymentPanel({ payment, status, isChecking, statusError, onCh
         {statusLabels[status]}
       </div>
       {status === "paid" ? (
-        <p className="text-sm text-foreground">A Velani confirmou o pagamento do frete de {SHIPPING_LABEL}.</p>
+        <p className="text-sm text-foreground">A Velani confirmou o pagamento {subject} de {amountLabel}.</p>
       ) : payable ? (
         <>
-          <h3 className="text-xl font-bold text-foreground">PIX · {SHIPPING_LABEL}</h3>
+          <h3 className="text-xl font-bold text-foreground">PIX · {amountLabel}</h3>
           {!expiredByClock && <div className="mx-auto aspect-square w-[220px] max-w-full rounded-lg bg-primary-foreground p-3">
             <QRCodeSVG value={payment.pixCode} size={196} marginSize={2} className="h-full w-full" title="QR Code para pagamento do frete" />
           </div>}

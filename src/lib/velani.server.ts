@@ -74,3 +74,11 @@ export async function verifyCapability(token: string, secret: string): Promise<u
     return payload;
   } catch { throw new Error("Sessão de pagamento inválida ou expirada."); }
 }
+/** Builds an upsell charge; the amount comes from the server-side catalog only. */
+export function buildUpsellCharge(input: { customerName: string }, price: { amount: number; item: string }, key: string) {
+  return {
+    amount: price.amount, paymentMethod: "pix", customer: { name: input.customerName },
+    externalId: key, description: price.item,
+    items: [{ title: price.item, unitPrice: price.amount, quantity: 1 }],
+  };
+}

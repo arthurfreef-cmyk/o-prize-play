@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/palmeiras-logo.png";
+import { isUpsellSlug, upsellPrices, type UpsellSlug } from "@/lib/upsells";
+import { UpsellCheckout } from "@/components/funnel/UpsellCheckout";
 
 type Offer = {
   title: string;
@@ -13,51 +15,52 @@ type Offer = {
   decline: string;
 };
 
-const offers: Record<string, Offer> = {
-  "upsell-frete": {
+const offers: Record<UpsellSlug, Offer> = {
+  "upsell1": {
     eyebrow: "ATENÇÃO: DIVERGÊNCIA NO FRETE",
     title: "Identificamos uma divergência no valor do frete",
     description: "Ao revisar os dados do seu pedido, identificamos uma diferença de R$ 17,56 no cálculo do frete da sua camisa. Para concluir a regularização do envio, confira o valor apresentado abaixo.",
     price: "R$ 17,56",
     note: "Esta cobrança corresponde exclusivamente à diferença identificada no frete do pedido. A regularização será concluída somente após a confirmação do pagamento.",
     acceptLabel: "REGULARIZAR DIFERENÇA DO FRETE",
-    next: "/upsell-nota-fiscal",
-    decline: "/upsell-nota-fiscal",
+    next: "/upsell2",
+    decline: "/upsell2",
   },
-  "upsell-nota-fiscal": {
+  "upsell2": {
     eyebrow: "PROTEÇÃO OPCIONAL DO PRODUTO",
     title: "Nota Fiscal de Garantia do Produto",
     description: "Adquira a proteção adicional de garantia para o produto principal. As condições, o prazo de cobertura, os itens cobertos e o procedimento para solicitar atendimento deverão constar no certificado de garantia entregue após a contratação.",
     price: "R$ 25,34",
     note: "Oferta adicional independente da nota fiscal obrigatória da compra. A cobertura só será válida após a configuração dos termos e a confirmação do pagamento.",
     acceptLabel: "ADQUIRIR GARANTIA",
-    next: "/upsell-camisa",
-    decline: "/upsell-camisa",
+    next: "/upsell3",
+    decline: "/upsell3",
   },
-  "upsell-camisa": {
+  "upsell3": {
     eyebrow: "OFERTA EXCLUSIVA",
     title: "Adicione mais uma camisa do Palmeiras",
     description: "Aproveite esta etapa para incluir uma segunda camisa no seu pedido, além da camisa que você já resgatou.",
     price: "R$ 127,00",
     note: "Seleção de modelo e tamanho, disponibilidade de estoque e pagamento serão configurados no checkout desta oferta.",
     acceptLabel: "QUERO ADICIONAR OUTRA CAMISA",
-    next: "/upsell-nota-fiscal-camisa",
-    decline: "/upsell-nota-fiscal-camisa",
+    next: "/upsell4",
+    decline: "/upsell4",
   },
-  "upsell-nota-fiscal-camisa": {
+  "upsell4": {
     eyebrow: "PROTEÇÃO OPCIONAL",
     title: "Nota Fiscal de Garantia da Camisa Adicional",
     description: "Adicione a proteção adicional de garantia para a camisa extra. O certificado deverá apresentar claramente o prazo, a cobertura, as exclusões e como solicitar atendimento.",
     price: "R$ 25,34",
     note: "Esta é uma oferta de garantia adicional, separada da nota fiscal obrigatória da compra. A cobertura depende dos termos que serão publicados junto ao checkout.",
     acceptLabel: "ADQUIRIR GARANTIA DA CAMISA",
-    next: "/vale-ingressos",
-    decline: "/vale-ingressos",
+    next: "/upsell5",
+    decline: "/upsell5",
   },
-  "vale-ingressos": {
+  "upsell5": {
     eyebrow: "BENEFÍCIO DIGITAL",
     title: "Receba 4 ingressos virtuais",
     description: "Adquira o pacote com quatro ingressos virtuais para utilizar nos próximos quatro jogos elegíveis do Palmeiras. Os ingressos serão disponibilizados digitalmente após a confirmação da contratação, conforme calendário, disponibilidade e regras de resgate.",
+    price: "R$ 67,00",
     note: "Antes de ativar a venda, configure os jogos elegíveis, a forma de emissão e entrega dos ingressos virtuais, os prazos e as regras de utilização.",
     acceptLabel: "QUERO OS 4 INGRESSOS VIRTUAIS",
     next: "/obrigado",
@@ -67,7 +70,8 @@ const offers: Record<string, Offer> = {
 
 function UpsellPage() {
   const { slug } = Route.useParams();
-  const offer = offers[slug];
+  const offer = isUpsellSlug(slug) ? offers[slug] : undefined;
+  const price = isUpsellSlug(slug) ? upsellPrices[slug] : null;
 
   if (slug === "obrigado") {
     return (
@@ -112,7 +116,9 @@ function UpsellPage() {
           {offer.note && <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">{offer.note}</p>}
         </div>
         <div className="mt-5 space-y-3">
-          <Button onClick={() => { window.location.assign(offer.next); }} className="h-14 w-full rounded-xl text-sm font-black uppercase tracking-wide shadow-lg">{offer.acceptLabel}</Button>
+          {price && isUpsellSlug(slug)
+            ? <UpsellCheckout key={slug} offer={slug} price={price} acceptLabel={offer.acceptLabel} next={offer.next} />
+            : <Button onClick={() => { window.location.assign(offer.next); }} className="h-14 w-full rounded-xl text-sm font-black uppercase tracking-wide shadow-lg">{offer.acceptLabel}</Button>}
           <Button variant="ghost" onClick={() => { window.location.assign(offer.decline); }} className="h-11 w-full text-sm font-semibold text-slate-500">
             Não, obrigado. Continuar
           </Button>
