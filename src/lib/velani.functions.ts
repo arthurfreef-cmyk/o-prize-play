@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { checkoutInputSchema, intentSchema, receiptSchema, paymentStatusSchema, SHIPPING_AMOUNT, type PaymentResult, type PixPayment, type PaymentStatus } from "./velani";
+import { checkoutInputSchema, intentSchema, receiptSchema, paymentStatusSchema, type PaymentResult, type PixPayment, type PaymentStatus } from "./velani";
 import { buildShippingCharge, createPixCharge, getOrderStatus, fruitfyCredentials, signCapability, verifyCapability, PaymentError } from "./velani.server";
 
 const tokenSchema = z.object({ token: z.string().min(10).max(4000) });
@@ -23,7 +23,7 @@ export const createVelaniPayment = createServerFn({ method: "POST" })
     try {
       const intent = intentSchema.parse(await verifyCapability(data.token, secret));
       const charge = await createPixCharge(credentials, buildShippingCharge(intent));
-      const token = await signCapability({ kind: "receipt", id: charge.orderId, exp: Date.now() + 24 * 60 * 60 * 1000 }, secret);
+      const token = await signCapability({ kind: "receipt", id: charge.orderId, amount: intent.addSosaPersonalization ? 3782 + 1000 : 3782, exp: Date.now() + 24 * 60 * 60 * 1000 }, secret);
       return { ok: true, data: { token, pixCode: charge.pixCode, expiresAt: charge.expiresAt, status: "pending" } };
     } catch (error) {
       return { ok: false, status: error instanceof PaymentError ? error.status : 400, error: error instanceof PaymentError ? error.message : "Não foi possível gerar o PIX. Tente novamente; a mesma cobrança será reutilizada." };
@@ -38,7 +38,7 @@ export const getVelaniPaymentStatus = createServerFn({ method: "POST" })
     if (!secret || !credentials) return { ok: false, status: 503, error: "A consulta de pagamento não está disponível." };
     try {
       const receipt = receiptSchema.parse(await verifyCapability(data.token, secret));
-      return { ok: true, data: await getOrderStatus(credentials, receipt.id, SHIPPING_AMOUNT) };
+      return { ok: true, data: await getOrderStatus(credentials, receipt.id, receipt.amount) };
     } catch (error) {
       return { ok: false, status: error instanceof PaymentError ? error.status : 400, error: error instanceof PaymentError ? error.message : "Não foi possível confirmar o pagamento. Consulte novamente." };
     }
