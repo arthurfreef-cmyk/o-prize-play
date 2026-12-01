@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -24,6 +24,7 @@ export function useVelaniCheckout() {
   const getStatus = useServerFn(getVelaniPaymentStatus);
   const savedRef = useRef<SavedCheckout | null>(null);
   const submittingRef = useRef(false);
+  const [restoredPayment, setRestoredPayment] = useState<PixPayment | null>(() => readSaved()?.payment ?? null);
   const creation = useMutation({
     retry: false,
     mutationFn: async (input: CheckoutInput): Promise<PixPayment> => {
@@ -43,10 +44,11 @@ export function useVelaniCheckout() {
       if (!result.ok) throw new Error(result.error);
       savedRef.current = { ...saved, payment: result.data };
       storeSaved(savedRef.current);
+      setRestoredPayment(result.data);
       return result.data;
     },
   });
-  const payment = creation.data ?? null;
+  const payment = creation.data ?? restoredPayment;
   const status = useQuery({
     queryKey: ["velani-payment-status", payment?.token],
     enabled: payment !== null,
