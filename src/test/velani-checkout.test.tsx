@@ -51,13 +51,9 @@ describe("checkout Velani", () => {
     fireEvent.click(screen.getByRole("button", { name: "PAGAR FRETE" }));
     await waitFor(() => expect(api.prepare).toHaveBeenCalledWith({ data: { ...customer, prizeId: 0, size: "M" } }));
     expect(api.create).toHaveBeenCalledWith({ data: { token: "test-intent" } });
-    await screen.findByLabelText("Código PIX copia e cola");
-    expect(screen.queryByText("Pagamento confirmado")).toBeNull();
-    api.status.mockResolvedValue({ ok: true, data: "paid" });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Verificar pagamento" }).hasAttribute("disabled")).toBe(false));
-    fireEvent.click(screen.getByRole("button", { name: "Verificar pagamento" }));
-    // Only the server-confirmed status sends the customer to the first upsell.
-    await waitFor(() => expect(nav).toHaveBeenCalledWith({ to: "/upsell1" }));
+    // Once the provider returns the PIX, the funnel opens the dedicated payment slug.
+    await waitFor(() => expect(nav).toHaveBeenCalledWith({ to: "/pix" }));
+    expect(screen.queryByLabelText("Código PIX copia e cola")).toBeNull();
   });
   it("reutiliza o mesmo pedido após falha ao gerar o PIX", async () => {
     api.create.mockResolvedValueOnce({ ok: false, error: "Falha temporária", status: 503 });
