@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 
 export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
   const [size, setSize] = useState<string>("");
-  const [showPersonalization, setShowPersonalization] = useState(false);
   const [addSosaName, setAddSosaName] = useState(false);
   const [addSosaNumber, setAddSosaNumber] = useState(false);
   const [customName, setCustomName] = useState("");
@@ -86,52 +85,40 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
         </div>
 
         <div className="mt-5 min-w-0 rounded-2xl border border-emerald-900/10 bg-white p-3 sm:p-5 shadow-[0_10px_30px_rgba(4,55,31,0.08)]">
-          <div className="mb-4 sm:mb-5 min-w-0">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={checkout.isCreating || checkout.payment !== null}
-              onClick={() => setShowPersonalization((current) => !current)}
-              aria-expanded={showPersonalization}
-              className="flex h-auto min-h-10 w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 whitespace-normal rounded-lg border border-emerald-700 bg-white px-2 py-2 text-xs font-bold leading-tight text-[#075b32] hover:bg-emerald-50 sm:justify-between sm:px-3 sm:text-sm"
-            >
-              <span className="min-w-0 flex-1 break-words text-center sm:text-left">Adicionar personalização (opcional)</span>
-              <span className="shrink-0 whitespace-nowrap text-[11px] font-extrabold sm:text-xs">{showPersonalization ? "FECHAR −" : "VER OFERTAS +"}</span>
-            </Button>
-            {showPersonalization && (
-              <div className="mt-2 min-w-0 space-y-2 rounded-lg border border-emerald-100 bg-emerald-50/60 p-2.5 sm:p-3">
-                <label className="flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-2.5 py-2.5 text-left sm:px-3">
-                  <input type="checkbox" checked={addSosaName} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddSosaName(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
-                  <span className="min-w-0 flex-1 break-words">
-                    <span className="block text-sm font-bold text-[#075b32]">Nome personalizado</span>
-                    <span className="block text-xs text-slate-600">Personalização com a assinatura do Sosa</span>
-                  </span>
-                  <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
-                </label>
-                {addSosaName && (
-                  <div className="rounded-md border border-emerald-200 bg-white p-3">
-                    <label htmlFor="custom-shirt-name" className="mb-1 block text-xs font-bold text-[#075b32]">Digite o nome para estampar</label>
-                    <input id="custom-shirt-name" type="text" value={customName} onChange={(event) => setCustomName(event.target.value.slice(0, 20))} maxLength={20} placeholder="Ex.: GUSTAVO" disabled={checkout.isCreating || checkout.payment !== null} className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm uppercase outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
-                    <p className="mt-1 text-[11px] text-slate-500">Até 20 caracteres.</p>
-                  </div>
-                )}
-                <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
-                  <input type="checkbox" checked={addSosaNumber} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddSosaNumber(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-[#075b32]">Número personalizado</span>
-                    <span className="block text-xs text-slate-600">Personalização com a assinatura do Sosa</span>
-                  </span>
-                  <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
-                </label>
-                {addSosaNumber && (
-                  <div className="rounded-md border border-emerald-200 bg-white p-3">
-                    <label htmlFor="custom-shirt-number" className="mb-1 block text-xs font-bold text-[#075b32]">Digite o número para estampar</label>
-                    <input id="custom-shirt-number" type="text" inputMode="numeric" pattern="[0-9]*" value={customNumber} onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))} maxLength={2} placeholder="Ex.: 10" disabled={checkout.isCreating || checkout.payment !== null} className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
-                    <p className="mt-1 text-[11px] text-slate-500">Somente números, de 0 a 99.</p>
-                  </div>
-                )}
-              </div>
-            )}
+          <div className="mb-4 min-w-0">
+            <h2 className="mb-3 text-center text-lg font-black text-[#075b32]">Ofertas adicionais (opcionais)</h2>
+            <div className="min-w-0 space-y-2 rounded-lg border border-emerald-100 bg-emerald-50/60 p-2.5 sm:p-3">
+              <label className="flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-2.5 py-2.5 text-left sm:px-3">
+                <input type="checkbox" checked={addSosaName} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddSosaName(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <span className="min-w-0 flex-1 break-words">
+                  <span className="block text-sm font-bold text-[#075b32]">Nome personalizado</span>
+                  <span className="block text-xs text-slate-600">Personalização com a assinatura do Sosa</span>
+                </span>
+                <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
+              </label>
+              {addSosaName && (
+                <div className="rounded-md border border-emerald-200 bg-white p-3">
+                  <label htmlFor="custom-shirt-name" className="mb-1 block text-xs font-bold text-[#075b32]">Digite o nome para estampar</label>
+                  <input id="custom-shirt-name" type="text" value={customName} onChange={(event) => setCustomName(event.target.value.slice(0, 20))} maxLength={20} placeholder="Ex.: GUSTAVO" disabled={checkout.isCreating || checkout.payment !== null} className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm uppercase outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+                  <p className="mt-1 text-[11px] text-slate-500">Até 20 caracteres.</p>
+                </div>
+              )}
+              <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
+                <input type="checkbox" checked={addSosaNumber} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddSosaNumber(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-[#075b32]">Número personalizado</span>
+                  <span className="block text-xs text-slate-600">Personalização com a assinatura do Sosa</span>
+                </span>
+                <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
+              </label>
+              {addSosaNumber && (
+                <div className="rounded-md border border-emerald-200 bg-white p-3">
+                  <label htmlFor="custom-shirt-number" className="mb-1 block text-xs font-bold text-[#075b32]">Digite o número para estampar</label>
+                  <input id="custom-shirt-number" type="text" inputMode="numeric" pattern="[0-9]*" value={customNumber} onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))} maxLength={2} placeholder="Ex.: 10" disabled={checkout.isCreating || checkout.payment !== null} className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+                  <p className="mt-1 text-[11px] text-slate-500">Somente números, de 0 a 99.</p>
+                </div>
+              )}
+            </div>
           </div>
 
           <h2 className="text-center text-lg font-black text-slate-900">Escolha o tamanho da sua camiseta</h2>
