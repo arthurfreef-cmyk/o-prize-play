@@ -17,12 +17,17 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   const [customName, setCustomName] = useState("");
   const [customNumber, setCustomNumber] = useState("");
   const [validationError, setValidationError] = useState("");
+  const [paymentRequested, setPaymentRequested] = useState(false);
   const checkout = useVelaniCheckout();
   const navigate = useNavigate();
 
+  // Ignore any PIX restored from an older browser session. The delivery step
+  // must remain visible until the customer explicitly requests payment here.
   useEffect(() => {
-    if (checkout.payment) void navigate({ to: "/pix" });
-  }, [checkout.payment, navigate]);
+    if (paymentRequested && checkout.payment && !checkout.isCreating) {
+      void navigate({ to: "/pix" });
+    }
+  }, [paymentRequested, checkout.payment, checkout.isCreating, navigate]);
 
   const handlePayment = () => {
     if (!size) {
@@ -43,6 +48,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
       return;
     }
     setValidationError("");
+    setPaymentRequested(true);
     checkout.begin(input.data);
   };
 
