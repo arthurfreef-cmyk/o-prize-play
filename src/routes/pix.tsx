@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import logo from "@/assets/palmeiras-logo.png";
 import { PixPaymentPanel } from "@/components/funnel/PixPaymentPanel";
 import { useVelaniCheckout } from "@/hooks/use-velani-checkout";
@@ -17,10 +17,11 @@ export const Route = createFileRoute("/pix")({
 
 function PixPage() {
   const checkout = useVelaniCheckout();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    if (checkout.status === "paid") window.location.assign("/upsell1");
-  }, [checkout.status]);
+    if (checkout.status === "paid") void navigate({ to: "/upsell1" });
+  }, [checkout.status, navigate]);
 
   return (
     <main className="min-h-[100svh] overflow-x-hidden bg-white px-2 py-3 sm:px-4 sm:py-4">
