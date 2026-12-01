@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import logo from "@/assets/palmeiras-logo.png";
 import { Loader2 } from "lucide-react";
 import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/velani";
 import { useVelaniCheckout } from "@/hooks/use-velani-checkout";
-import { PixPaymentPanel } from "./PixPaymentPanel";
 import { cn } from "@/lib/utils";
 
 export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
@@ -18,13 +16,10 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   const [customNumber, setCustomNumber] = useState("");
   const [validationError, setValidationError] = useState("");
   const checkout = useVelaniCheckout();
-  const navigate = useNavigate();
 
   useEffect(() => {
-    if (checkout.status === "paid") {
-      void navigate({ to: "/upsell1" });
-    }
-  }, [checkout.status, navigate]);
+    if (checkout.payment) window.location.assign("/pix");
+  }, [checkout.payment]);
 
   const handlePayment = () => {
     if (!size) {
@@ -155,12 +150,11 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
           </div>
 
           <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
-          {!checkout.payment && <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
+          <Button onClick={handlePayment} disabled={checkout.isCreating || checkout.payment !== null} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
             {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
-          </Button>}
+          </Button>
           {(validationError || checkout.creationError) && <p role="alert" className="mt-3 text-sm text-destructive">{validationError || checkout.creationError}</p>}
-          {checkout.payment && <PixPaymentPanel payment={checkout.payment} status={checkout.status} isChecking={checkout.isChecking} statusError={checkout.statusError} onCheck={checkout.check} />}
           <p className="mt-3 text-sm leading-relaxed sm:mt-4 text-slate-600">
             O frete via SEDEX custa R$ 37,82. Cada personalização é opcional e custa R$ 10,00.
           </p>
