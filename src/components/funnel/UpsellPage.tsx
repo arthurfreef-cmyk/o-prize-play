@@ -119,7 +119,7 @@ export function UpsellPage({ slug }: { slug: string }) {
             ? <UpsellCheckout key={slug} offer={slug} price={price} acceptLabel={offer.acceptLabel} next={offer.next} />
             : <Button onClick={() => { window.location.assign(offer.next); }} className="h-14 w-full rounded-xl text-sm font-black uppercase tracking-wide shadow-lg">{offer.acceptLabel}</Button>}
           <Button variant="ghost" onClick={() => { window.location.assign(offer.decline); }} className="h-11 w-full text-sm font-semibold text-slate-500">
-            Não, obrigado. Continuar
+            Continuar sem adicionar
           </Button>
         </div>
       </section>
