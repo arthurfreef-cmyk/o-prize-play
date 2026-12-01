@@ -97,7 +97,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
             <h2 className="mb-3 text-center text-lg font-black text-[#075b32]">Ofertas adicionais (opcionais)</h2>
             <div className="min-w-0 space-y-2 rounded-lg border border-emerald-100 bg-emerald-50/60 p-2.5 sm:p-3">
               <label className="flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-2.5 py-2.5 text-left sm:px-3">
-                <input type="checkbox" checked={addSosaName} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddSosaName(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <input type="checkbox" checked={addSosaName} disabled={checkout.isCreating} onChange={(event) => setAddSosaName(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
                 <span className="min-w-0 flex-1 break-words">
                   <span className="block text-sm font-bold text-[#075b32]">Nome personalizado</span>
                   <span className="block text-xs text-slate-600">Personalização com a assinatura do Sosa</span>
@@ -107,12 +107,12 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
               {addSosaName && (
                 <div className="rounded-md border border-emerald-200 bg-white p-3">
                   <label htmlFor="custom-shirt-name" className="mb-1 block text-xs font-bold text-[#075b32]">Digite o nome para estampar</label>
-                  <input id="custom-shirt-name" type="text" value={customName} onChange={(event) => setCustomName(event.target.value.slice(0, 20))} maxLength={20} placeholder="Ex.: GUSTAVO" disabled={checkout.isCreating || checkout.payment !== null} className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm uppercase outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+                  <input id="custom-shirt-name" type="text" value={customName} onChange={(event) => setCustomName(event.target.value.slice(0, 20))} maxLength={20} placeholder="Ex.: GUSTAVO" disabled={checkout.isCreating} className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm uppercase outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
                   <p className="mt-1 text-[11px] text-slate-500">Até 20 caracteres.</p>
                 </div>
               )}
               <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
-                <input type="checkbox" checked={addSosaNumber} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddSosaNumber(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <input type="checkbox" checked={addSosaNumber} disabled={checkout.isCreating} onChange={(event) => setAddSosaNumber(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-[#075b32]">Número personalizado</span>
                   <span className="block text-xs text-slate-600">Personalização com a assinatura do Sosa</span>
@@ -122,12 +122,12 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
               {addSosaNumber && (
                 <div className="rounded-md border border-emerald-200 bg-white p-3">
                   <label htmlFor="custom-shirt-number" className="mb-1 block text-xs font-bold text-[#075b32]">Digite o número para estampar</label>
-                  <input id="custom-shirt-number" type="text" inputMode="numeric" pattern="[0-9]*" value={customNumber} onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))} maxLength={2} placeholder="Ex.: 10" disabled={checkout.isCreating || checkout.payment !== null} className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+                  <input id="custom-shirt-number" type="text" inputMode="numeric" pattern="[0-9]*" value={customNumber} onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))} maxLength={2} placeholder="Ex.: 10" disabled={checkout.isCreating} className="h-10 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
                   <p className="mt-1 text-[11px] text-slate-500">Somente números, de 0 a 99.</p>
                 </div>
               )}
               <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
-                <input type="checkbox" checked={addVitorRoque} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddVitorRoque(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <input type="checkbox" checked={addVitorRoque} disabled={checkout.isCreating} onChange={(event) => setAddVitorRoque(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-[#075b32]">Personalização Vitor Roque</span>
                   <span className="block text-xs text-slate-600">Estampa temática com referência ao jogador</span>
@@ -135,7 +135,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
                 <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
               </label>
               <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
-                <input type="checkbox" checked={addAbelFerreira} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddAbelFerreira(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <input type="checkbox" checked={addAbelFerreira} disabled={checkout.isCreating} onChange={(event) => setAddAbelFerreira(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-[#075b32]">Personalização Abel Ferreira</span>
                   <span className="block text-xs text-slate-600">Estampa temática com referência ao treinador</span>
@@ -152,7 +152,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
                 key={item}
                 type="button"
                 variant="outline"
-                disabled={checkout.isCreating || checkout.payment !== null}
+                disabled={checkout.isCreating}
                 aria-pressed={size === item}
                 onClick={() => { setSize(item); setValidationError(""); }}
                 className={cn("h-12 min-w-0 rounded-lg border-2 px-0 text-sm font-extrabold", size === item && "border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground")}
@@ -163,7 +163,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
           </div>
 
           <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0) + (addVitorRoque ? VITOR_ROQUE_AMOUNT : 0) + (addAbelFerreira ? ABEL_FERREIRA_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
-          <Button onClick={handlePayment} disabled={checkout.isCreating || checkout.payment !== null} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
+          <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
             {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
           </Button>
