@@ -42,8 +42,8 @@ function PixPage() {
               isChecking={checkout.isChecking}
               statusError={checkout.statusError}
               onCheck={checkout.check}
-              amountLabel="R$ 37,82"
-              subject="do frete"
+              amountLabel={checkout.amountLabel}
+              subject="do pedido"
             />
           ) : (
             <div className="py-8 text-center">
