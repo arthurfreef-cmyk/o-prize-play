@@ -12,3 +12,7 @@
 # Fruitfy credential replacement
 - [x] Replace the revoked API token and store ID through the secure form.
 - [x] Repair pre-existing preview type errors and align checkout tests with Fruitfy.
+
+# Fruitfy credential and product update
+- [x] Update the Fruitfy API token and store ID through the secure form.
+- [ ] Replace the product ID used by every charge (waiting for the new ID).
