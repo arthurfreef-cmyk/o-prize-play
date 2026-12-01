@@ -9,7 +9,7 @@ const prizeNames: Record<CheckoutInput["prizeId"], string> = {
 export interface VelaniCredentials { gatewayKey: string; connectionKey: string }
 
 /** Fruitfy product that receives every funnel charge (shipping and upsells); price is set per charge. */
-export const FRUITFY_PRODUCT_ID = "a32e191e-0e17-4b25-8ce1-71f49aae8526";
+export const FRUITFY_PRODUCT_ID = "a35baed0-b522-4d20-866b-802a0f0868af";
 const FRUITFY_URL = "https://api.fruitfy.io/api";
 
 type ChargeCustomer = { customerName: string; email: string; phone: string; cpf: string };
