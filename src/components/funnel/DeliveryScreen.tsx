@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import logo from "@/assets/palmeiras-logo.png";
@@ -16,10 +17,11 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   const [customNumber, setCustomNumber] = useState("");
   const [validationError, setValidationError] = useState("");
   const checkout = useVelaniCheckout();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    if (checkout.payment) window.location.assign("/pix");
-  }, [checkout.payment]);
+    if (checkout.payment) void navigate({ to: "/pix" });
+  }, [checkout.payment, navigate]);
 
   const handlePayment = () => {
     if (!size) {
