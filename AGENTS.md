@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Funnel
-- Guest shipping checkout calls Velani through client-safe server functions; signed intents bind the customer, prize, size and idempotency key, and status reads require a signed receipt. Why: keep credentials server-only, prevent duplicate retries, and confirm payment with the provider rather than the browser.
+- Guest checkout calls Fruitfy through client-safe server functions; upsells reuse validated shipping customer details, signed intents bind checkout inputs, and status reads require a signed receipt. Why: keep credentials server-only and never fabricate the customer's payment identity.
 - Funnel steps (home → quiz → wheel → result → claim → done) live as client state in src/routes/index.tsx; screens in src/components/funnel. Why: single-page funnel copied from the Verdão Prize Wheel project.
 - Wheel outcomes are scripted in src/data/funnel.ts (targetForSpin): spin 1 = "Tente novamente", spin 2 = main prize; covered by src/test/funnel.test.ts. Why: deterministic funnel flow.
 - Upsell pages are /upsell1../upsell5 each with its own route file rendering src/components/funnel/UpsellPage.tsx (so they show in the preview route list); prices (cents) live server-side in src/lib/upsells.ts and are charged via src/lib/upsells.functions.ts with the same signed intent/receipt pattern. Why: browser never decides the amount.

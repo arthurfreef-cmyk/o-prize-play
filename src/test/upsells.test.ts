@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildUpsellCharge } from "@/lib/velani.server";
+import { buildCharge, FRUITFY_PRODUCT_ID } from "@/lib/velani.server";
+import { readCheckoutCustomer } from "@/hooks/use-upsell-checkout";
 import { upsellPrices } from "@/lib/upsells";
 
 describe("upsells", () => {
@@ -11,8 +12,16 @@ describe("upsells", () => {
     expect(upsellPrices.upsell5?.amount).toBe(6700);
   });
   it("a cobrança usa o valor do servidor", () => {
-    const charge = buildUpsellCharge({ customerName: "Ana Silva" }, { amount: 1756, item: "Diferença de frete" }, "k");
-    expect(charge.amount).toBe(1756);
-    expect(charge.items[0]?.unitPrice).toBe(1756);
+    const charge = buildCharge({ customerName: "Ana Silva", email: "ana@example.com", phone: "11999999999", cpf: "52998224725" }, 1756);
+    expect(charge.items[0]?.value).toBe(1756);
+    expect(charge.items[0]?.id).toBe(FRUITFY_PRODUCT_ID);
+  });
+  it("reutiliza todos os dados do cliente e rejeita cadastros incompletos", () => {
+    const customer = { customerName: "Ana Silva", email: "ana@example.com", phone: "11999999999", cpf: "52998224725" };
+    sessionStorage.setItem("verdão-velani-checkout", JSON.stringify({ input: customer }));
+    expect(readCheckoutCustomer()).toEqual(customer);
+    sessionStorage.setItem("verdão-velani-checkout", JSON.stringify({ input: { customerName: "Ana Silva" } }));
+    expect(readCheckoutCustomer()).toBeNull();
+    sessionStorage.clear();
   });
 });

@@ -8,3 +8,7 @@
 
 # Upsells
 - [x] Rotas /upsell1 a /upsell5 com PIX Velani (ingressos R$ 67,00).
+
+# Fruitfy credential replacement
+- [x] Replace the revoked API token and store ID through the secure form.
+- [x] Repair pre-existing preview type errors and align checkout tests with Fruitfy.

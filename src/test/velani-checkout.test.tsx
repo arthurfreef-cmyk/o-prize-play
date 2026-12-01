@@ -32,10 +32,9 @@ afterEach(cleanup);
 describe("checkout Velani", () => {
   it("cobra 3782 centavos no servidor, sem aceitar valor enviado pelo navegador", () => {
     const input = checkoutInputSchema.parse({ ...customer, prizeId: 0, size: "M", amount: 1 });
-    const charge = buildShippingCharge(input, "test-order");
+    const charge = buildShippingCharge(input);
     expect(SHIPPING_AMOUNT).toBe(3782);
-    expect(charge.amount).toBe(3782);
-    expect(charge.items[0]?.unitPrice).toBe(3782);
+    expect(charge.items[0]?.value).toBe(3782);
   });
   it("não cria pagamento sem um tamanho selecionado", () => {
     showDelivery();
@@ -62,7 +61,7 @@ describe("checkout Velani", () => {
     fireEvent.click(screen.getByRole("button", { name: "PAGAR FRETE" }));
     await screen.findByRole("alert");
     fireEvent.click(screen.getByRole("button", { name: "PAGAR FRETE" }));
-    await screen.findByLabelText("Código PIX copia e cola");
+    await waitFor(() => expect(nav).toHaveBeenCalledWith({ to: "/pix" }));
     expect(api.prepare).toHaveBeenCalledTimes(1);
     expect(api.create).toHaveBeenCalledTimes(2);
     expect(api.create.mock.calls[0]).toEqual(api.create.mock.calls[1]);

@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { prepareUpsellCheckout, createUpsellPayment, getUpsellPaymentStatus } from "@/lib/upsells.functions";
-import { paymentSchema, type PixPayment } from "@/lib/velani";
+import { customerSchema, paymentSchema, type Customer, type PixPayment } from "@/lib/velani";
 import { upsellCheckoutInputSchema, type UpsellCheckoutInput } from "@/lib/upsells";
 
 const savedSchema = z.object({ input: upsellCheckoutInputSchema, intent: z.string(), payment: paymentSchema.optional() });
@@ -17,14 +17,14 @@ function storeSaved(saved: Saved) {
   try { sessionStorage.setItem(keyFor(saved.input.offer), JSON.stringify(saved)); } catch { /* memory fallback */ }
 }
 
-/** Name typed on the claim step, saved by the shipping checkout; falls back to a generic name. */
-export function readCustomerName(): string {
+/** Reuse validated customer details from shipping; never fabricate payment identity. */
+export function readCheckoutCustomer(): Customer | null {
   try {
     const raw: unknown = JSON.parse(sessionStorage.getItem("verdão-velani-checkout") ?? "null");
-    const parsed = z.object({ input: z.object({ customerName: z.string().min(3) }) }).safeParse(raw);
-    if (parsed.success) return parsed.data.input.customerName;
+    const parsed = z.object({ input: customerSchema }).safeParse(raw);
+    if (parsed.success) return parsed.data.input;
   } catch { /* ignore */ }
-  return "Torcedor Palmeiras";
+  return null;
 }
 
 export function useUpsellCheckout() {

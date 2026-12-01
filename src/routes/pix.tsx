@@ -10,6 +10,10 @@ export const Route = createFileRoute("/pix")({
     meta: [
       { title: "Pagamento PIX — Desafio do Verdão" },
       { name: "description", content: "Finalize o pagamento do seu pedido via PIX." },
+      { property: "og:title", content: "Pagamento PIX — Desafio do Verdão" },
+      { property: "og:description", content: "Finalize o pagamento do seu pedido via PIX." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PixPage,
