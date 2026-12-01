@@ -41,7 +41,7 @@ export function PixPaymentPanel({ payment, status, isChecking, statusError, onCh
         <>
           <h3 className="text-xl font-bold text-foreground">PIX · {amountLabel}</h3>
           {!expiredByClock && <div className="mx-auto aspect-square w-[220px] max-w-full rounded-lg bg-primary-foreground p-3">
-            <QRCodeSVG value={payment.pixCode} size={196} marginSize={2} className="h-full w-full" title="QR Code para pagamento do frete" />
+            <QRCodeSVG value={payment.pixCode} size={196} marginSize={2} className="h-full w-full" title="QR Code para pagamento via PIX" />
           </div>}
           <p className="text-xs text-muted-foreground">Válido até {new Date(payment.expiresAt).toLocaleString("pt-BR")}</p>
           {expiredByClock ? <p className="text-sm text-muted-foreground">O prazo do PIX terminou. Consulte o status antes de tentar outro pagamento.</p> : <>
