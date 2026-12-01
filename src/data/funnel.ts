@@ -1,6 +1,6 @@
 import camisaPumaII from "@/assets/camisa-puma-ii-26-27.png";
 import camisaThird from "@/assets/camisa-third-25-26.png";
-import camisaPumaI2526 from "@/assets/camisa-puma-i-25-26.png";
+import camisaPumaI2526 from "@/assets/camisa-puma-i-25-26-transparente.png.asset.json";
 import camisaPumaI2627 from "@/assets/camisa-puma-i-26-27.png";
 
 export interface Question {
@@ -32,7 +32,7 @@ export const prizes: Prize[] = [
   { id: 1, label: "Tente novamente", name: "Tente novamente", emoji: "🔄", isLoss: true },
   { id: 2, label: "Camisa II 26/27", name: "Camisa Palmeiras Puma II 26/27", image: camisaPumaII, emoji: "👕", isLoss: false },
   { id: 3, label: "Camisa Third", name: "Camisa Palmeiras Third 25/26", image: camisaThird, emoji: "👕", isLoss: false },
-  { id: 4, label: "Camisa I 25/26", name: "Camisa Palmeiras Puma I 25/26", image: camisaPumaI2526, emoji: "👕", isLoss: false },
+  { id: 4, label: "Camisa I 25/26", name: "Camisa Palmeiras Puma I 25/26", image: camisaPumaI2526.url, emoji: "👕", isLoss: false },
 ];
 
 export const LOSS_INDEX = 1;
