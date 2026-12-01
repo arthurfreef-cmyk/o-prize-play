@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { prepareVelaniCheckout, createVelaniPayment, getVelaniPaymentStatus } from "@/lib/velani.functions";
-import { checkoutInputSchema, paymentSchema, type CheckoutInput, type PixPayment } from "@/lib/velani";
+import { checkoutInputSchema, paymentSchema, SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, type CheckoutInput, type PixPayment } from "@/lib/velani";
 
 const storageKey = "verdão-velani-checkout";
 const savedSchema = z.object({ input: checkoutInputSchema, intent: z.string(), payment: paymentSchema.optional() });
@@ -49,6 +49,9 @@ export function useVelaniCheckout() {
     },
   });
   const payment = creation.data ?? restoredPayment;
+  const savedInput = readSaved()?.input;
+  const amountCents = SHIPPING_AMOUNT + (savedInput?.addSosaName ? SOSA_NAME_AMOUNT : 0) + (savedInput?.addSosaNumber ? SOSA_NUMBER_AMOUNT : 0);
+  const amountLabel = `R$ ${(amountCents / 100).toFixed(2).replace(".", ",")}`;
   const status = useQuery({
     queryKey: ["velani-payment-status", payment?.token],
     enabled: payment !== null,
@@ -73,7 +76,7 @@ export function useVelaniCheckout() {
       if (submittingRef.current) return;
       submittingRef.current = true;
       creation.mutate(input, { onSettled: () => { submittingRef.current = false; } });
-    }, payment, isCreating: creation.isPending,
+    }, payment, amountLabel, isCreating: creation.isPending,
     creationError: creation.error?.message,
     // Only server-confirmed status can show a payment as paid.
     status: status.data ?? "pending", isChecking: status.isFetching,
