@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import logo from "@/assets/palmeiras-logo.png";
 import { Loader2 } from "lucide-react";
-import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/velani";
+import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/velani";
 import { useVelaniCheckout } from "@/hooks/use-velani-checkout";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,8 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   const [size, setSize] = useState<string>("");
   const [addSosaName, setAddSosaName] = useState(false);
   const [addSosaNumber, setAddSosaNumber] = useState(false);
+  const [addVitorRoque, setAddVitorRoque] = useState(false);
+  const [addAbelFerreira, setAddAbelFerreira] = useState(false);
   const [customName, setCustomName] = useState("");
   const [customNumber, setCustomNumber] = useState("");
   const [validationError, setValidationError] = useState("");
@@ -35,7 +37,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
       setValidationError("Digite o número que deseja personalizar na camiseta.");
       return;
     }
-    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaName ? { addSosaName: true, customName: customName.trim() } : {}), ...(addSosaNumber ? { addSosaNumber: true, customNumber } : {}) });
+    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaName ? { addSosaName: true, customName: customName.trim() } : {}), ...(addSosaNumber ? { addSosaNumber: true, customNumber } : {}), ...(addVitorRoque ? { addVitorRoque: true } : {}), ...(addAbelFerreira ? { addAbelFerreira: true } : {}) });
     if (!input.success) {
       setValidationError("Confira o nome informado no resgate e o tamanho selecionado.");
       return;
@@ -118,6 +120,22 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
                   <p className="mt-1 text-[11px] text-slate-500">Somente números, de 0 a 99.</p>
                 </div>
               )}
+              <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
+                <input type="checkbox" checked={addVitorRoque} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddVitorRoque(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-[#075b32]">Personalização Vitor Roque</span>
+                  <span className="block text-xs text-slate-600">Estampa temática com referência ao jogador</span>
+                </span>
+                <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
+                <input type="checkbox" checked={addAbelFerreira} disabled={checkout.isCreating || checkout.payment !== null} onChange={(event) => setAddAbelFerreira(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-[#075b32]">Personalização Abel Ferreira</span>
+                  <span className="block text-xs text-slate-600">Estampa temática com referência ao treinador</span>
+                </span>
+                <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
+              </label>
             </div>
           </div>
 
@@ -138,7 +156,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
             ))}
           </div>
 
-          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
+          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0) + (addVitorRoque ? VITOR_ROQUE_AMOUNT : 0) + (addAbelFerreira ? ABEL_FERREIRA_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
           <Button onClick={handlePayment} disabled={checkout.isCreating || checkout.payment !== null} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
             {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
@@ -148,7 +166,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
             O frete via SEDEX custa R$ 37,82. Cada personalização é opcional e custa R$ 10,00.
           </p>
           <p className="mt-3 text-sm font-semibold leading-relaxed text-[#075b32]">
-            Você pode escolher apenas o nome, apenas o número ou as duas personalizações.
+            Você pode combinar livremente as personalizações disponíveis.
           </p>
         </div>
 
