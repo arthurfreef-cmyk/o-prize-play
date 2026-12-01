@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ObrigadoRouteImport } from './routes/obrigado'
+import { Route as PixRouteImport } from './routes/pix'
 import { Route as Upsell1RouteImport } from './routes/upsell1'
 import { Route as Upsell2RouteImport } from './routes/upsell2'
 import { Route as Upsell3RouteImport } from './routes/upsell3'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const ObrigadoRoute = ObrigadoRouteImport.update({
   id: '/obrigado',
   path: '/obrigado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PixRoute = PixRouteImport.update({
+  id: '/pix',
+  path: '/pix',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Upsell1Route = Upsell1RouteImport.update({
@@ -56,6 +62,7 @@ const Upsell5Route = Upsell5RouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/obrigado': typeof ObrigadoRoute
+  '/pix': typeof PixRoute
   '/upsell1': typeof Upsell1Route
   '/upsell2': typeof Upsell2Route
   '/upsell3': typeof Upsell3Route
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/obrigado': typeof ObrigadoRoute
+  '/pix': typeof PixRoute
   '/upsell1': typeof Upsell1Route
   '/upsell2': typeof Upsell2Route
   '/upsell3': typeof Upsell3Route
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/obrigado': typeof ObrigadoRoute
+  '/pix': typeof PixRoute
   '/upsell1': typeof Upsell1Route
   '/upsell2': typeof Upsell2Route
   '/upsell3': typeof Upsell3Route
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/obrigado'
+    | '/pix'
     | '/upsell1'
     | '/upsell2'
     | '/upsell3'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/obrigado'
+    | '/pix'
     | '/upsell1'
     | '/upsell2'
     | '/upsell3'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/obrigado'
+    | '/pix'
     | '/upsell1'
     | '/upsell2'
     | '/upsell3'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ObrigadoRoute: typeof ObrigadoRoute
+  PixRoute: typeof PixRoute
   Upsell1Route: typeof Upsell1Route
   Upsell2Route: typeof Upsell2Route
   Upsell3Route: typeof Upsell3Route
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/obrigado'
       fullPath: '/obrigado'
       preLoaderRoute: typeof ObrigadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pix': {
+      id: '/pix'
+      path: '/pix'
+      fullPath: '/pix'
+      preLoaderRoute: typeof PixRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/upsell1': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ObrigadoRoute: ObrigadoRoute,
+  PixRoute: PixRoute,
   Upsell1Route: Upsell1Route,
   Upsell2Route: Upsell2Route,
   Upsell3Route: Upsell3Route,
