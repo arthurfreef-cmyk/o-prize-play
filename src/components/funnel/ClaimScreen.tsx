@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, MapPin, ShieldCheck } from "lucide-react";
 import type { Prize } from "@/data/funnel";
-import { customerSchema, type Customer } from "@/lib/velani";
+import { customerSchema, type Customer } from "@/lib/payments";
 
 type AddressForm = {
   nome: string;
