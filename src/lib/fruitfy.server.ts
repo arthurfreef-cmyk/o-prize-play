@@ -2,7 +2,7 @@ import { z } from "zod";
 import { SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, type CheckoutInput, type PaymentStatus } from "./payments";
 
 export const FRUITFY_PRODUCT_ID = "a35baed0-b522-4d20-866b-802a0f0868af";
-const FRUITFY_URL = "https://api.fruitfy.io/api";
+const FRUITFY_URL = "https://api.fruitfy.io";
 
 type ChargeCustomer = { customerName: string; email: string; phone: string; cpf: string };
 export function buildCharge(customer: ChargeCustomer, amount: number) {
@@ -71,13 +71,34 @@ const statusMap: Record<string, PaymentStatus> = {
   failed: "failed", refused: "failed",
 };
 export async function getOrderStatus(credentials: FruitfyCredentials, orderId: string, amount: number): Promise<PaymentStatus> {
-  const order = z.object({
-    id: z.string().optional(), uuid: z.string().optional(),
-    status: z.string(), total_gross_amount: z.number(),
-  }).parse(await requestFruitfy(`/order/${encodeURIComponent(orderId)}`, credentials));
-  const returnedOrderId = order.id ?? order.uuid;
-  if (!returnedOrderId || returnedOrderId !== orderId || order.total_gross_amount !== amount) {
-    throw new PaymentError(502, "Pedido divergente.");
+  // A API pode devolver o identificador como id, uuid ou order_id e valores
+  // monetários em centavos (padrão da Fruitfy) ou em reais decimais.
+  const raw = await requestFruitfy(`/order/${encodeURIComponent(orderId)}`, credentials);
+  const orderSchema = z.object({
+    id: z.string().optional(), uuid: z.string().optional(), order_id: z.string().optional(),
+    status: z.string(),
+    total_gross_amount: z.union([z.number(), z.string()]).optional(),
+    total_amount: z.union([z.number(), z.string()]).optional(),
+    amount: z.union([z.number(), z.string()]).optional(),
+  });
+  const order = orderSchema.parse(raw);
+  const returnedOrderId = order.id ?? order.uuid ?? order.order_id;
+  const rawAmount = order.total_gross_amount ?? order.total_amount ?? order.amount;
+  const numericAmount = typeof rawAmount === "string" ? Number(rawAmount.replace(",", ".")) : rawAmount;
+  const amountInCents = typeof numericAmount === "number" && Number.isFinite(numericAmount)
+    ? (Number.isInteger(numericAmount) ? numericAmount : Math.round(numericAmount * 100))
+    : null;
+
+  // O ID é a referência principal da transação; o valor também precisa bater
+  // antes de qualquer status ser considerado, especialmente "paid".
+  if (!returnedOrderId || returnedOrderId !== orderId || amountInCents !== amount) {
+    console.error("Fruitfy order validation mismatch", {
+      idMatches: returnedOrderId === orderId,
+      hasAmount: amountInCents !== null,
+      expectedAmount: amount,
+      returnedAmount: amountInCents,
+    });
+    throw new PaymentError(502, "Não foi possível validar os dados deste pedido na Fruitfy. Atualize a página ou contate o suporte.");
   }
   return statusMap[order.status] ?? "processing";
 }
