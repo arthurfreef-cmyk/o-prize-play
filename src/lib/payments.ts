@@ -61,6 +61,6 @@ export const receiptSchema = z.object({
   amount: z.number().int().positive(),
   exp: z.number(),
   createdAt: z.string().datetime(),
-  customer: customerSchema,
+  checkoutKey: z.string().uuid(),
   trackingParameters: trackingParametersSchema,
 });
