@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { getTrackingParameters, withUtmParams } from "@/lib/utm";
 
 const campaignValues = {
