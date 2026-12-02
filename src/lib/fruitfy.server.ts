@@ -51,9 +51,9 @@ async function requestFruitfy(path: string, credentials: FruitfyCredentials, bod
     const fieldError = body ? Object.values(body.errors ?? {})[0]?.[0] : undefined;
     const message = fieldError ?? body?.message ?? "Não foi possível concluir o pagamento.";
     console.error("Fruitfy request failed", { status: response.status, path, message, productId: path === "/pix/charge" ? fruitfyProductId() : undefined });
-    throw new PaymentError(response.status, response.status === 404 && path === "/pix/charge"
-      ? "A Fruitfy não encontrou o produto vinculado à cobrança. Configure FRUITFY_PRODUCT_ID com o UUID do produto cadastrado na sua loja Fruitfy."
-      : message);
+    // Não presumir que todo 404 significa produto inexistente: a API também pode
+    // retornar 404 por rota, loja ou recurso. Exibir a mensagem real da Fruitfy.
+    throw new PaymentError(response.status, message);
   }
   if (envelope.data.data === undefined) throw new PaymentError(502, "A Fruitfy retornou uma resposta incompleta.");
   return envelope.data.data;
