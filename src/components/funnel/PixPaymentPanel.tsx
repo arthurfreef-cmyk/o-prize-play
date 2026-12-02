@@ -2,7 +2,7 @@ import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { CheckCircle2, Copy, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SHIPPING_LABEL, type PixPayment, type PaymentStatus } from "@/lib/velani";
+import { SHIPPING_LABEL, type PixPayment, type PaymentStatus } from "@/lib/payments";
 
 export interface PixPaymentPanelProps {
   payment: PixPayment;
@@ -36,7 +36,7 @@ export function PixPaymentPanel({ payment, status, isChecking, statusError, onCh
         {statusLabels[status]}
       </div>
       {status === "paid" ? (
-        <p data-utmify-event="Purchase" className="utmify-purchase-confirmed text-sm text-foreground">A Velani confirmou o pagamento {subject} de {amountLabel}.</p>
+        <p data-utmify-event="Purchase" className="utmify-purchase-confirmed text-sm text-foreground">A Fruitfy confirmou o pagamento {subject} de {amountLabel}.</p>
       ) : payable ? (
         <>
           <h3 className="text-xl font-bold text-foreground">PIX · {amountLabel}</h3>
