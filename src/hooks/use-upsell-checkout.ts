@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -28,7 +28,7 @@ export function readCheckoutCustomer(): Customer | null {
   return null;
 }
 
-export function useUpsellCheckout() {
+export function useUpsellCheckout(offer: UpsellCheckoutInput["offer"]) {\n  const [restoredPayment, setRestoredPayment] = useState<PixPayment | null>(() => readSaved(offer)?.payment ?? null);
   const prepare = useServerFn(prepareUpsellCheckout);
   const create = useServerFn(createUpsellPayment);
   const getStatus = useServerFn(getUpsellPaymentStatus);
@@ -50,7 +50,7 @@ export function useUpsellCheckout() {
       return result.data;
     },
   });
-  const payment = creation.data ?? null;
+  const payment = creation.data ?? restoredPayment;
   const status = useQuery({
     queryKey: ["fruitfy-upsell-status", payment?.token],
     enabled: payment !== null,
