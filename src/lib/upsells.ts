@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { customerSchema } from "./velani";
+import { customerSchema } from "./payments";
 
 /** Upsell prices live here (in cents) so the server — never the browser — decides what is charged. */
 export const upsellSlugs = ["upsell1", "upsell2", "upsell3", "upsell4", "upsell5"] as const;
