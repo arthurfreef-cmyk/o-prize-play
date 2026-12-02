@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import logo from "@/assets/palmeiras-logo.png";
 import { Loader2 } from "lucide-react";
-import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/velani";
-import { useVelaniCheckout } from "@/hooks/use-velani-checkout";
+import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/payments";
+import { useFruitfyCheckout } from "@/hooks/use-fruitfy-checkout";
 import { cn } from "@/lib/utils";
 
 export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
@@ -18,7 +18,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   const [customNumber, setCustomNumber] = useState("");
   const [validationError, setValidationError] = useState("");
   const [paymentRequested, setPaymentRequested] = useState(false);
-  const checkout = useVelaniCheckout();
+  const checkout = useFruitfyCheckout();
   const navigate = useNavigate();
 
   // Ignore any PIX restored from an older browser session. The delivery step
