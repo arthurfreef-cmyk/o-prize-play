@@ -34,3 +34,5 @@ use the editor.
 - Funnel steps (home → quiz → wheel → result → claim → done) live as client state in src/routes/index.tsx; screens in src/components/funnel. Why: single-page funnel copied from the Verdão Prize Wheel project.
 - Wheel outcomes are scripted in src/data/funnel.ts (targetForSpin): spin 1 = "Tente novamente", spin 2 = main prize; covered by src/test/funnel.test.ts. Why: deterministic funnel flow.
 - Upsell pages are /upsell1../upsell5 each with its own route file rendering src/components/funnel/UpsellPage.tsx (so they show in the preview route list); prices (cents) live server-side in src/lib/upsells.ts and are charged via src/lib/upsells.functions.ts with the same signed intent/receipt pattern. Why: browser never decides the amount.
+
+- Shipping and upsells read only FRUITFY_CHECKOUT_SIGNING_SECRET inside server handlers; versioned browser checkout keys isolate receipts after signing-key replacement. Why: prevent reuse of signatures from retired integrations.

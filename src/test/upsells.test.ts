@@ -18,9 +18,9 @@ describe("upsells", () => {
   });
   it("reutiliza todos os dados do cliente e rejeita cadastros incompletos", () => {
     const customer = { customerName: "Ana Silva", email: "ana@example.com", phone: "11999999999", cpf: "52998224725" };
-    sessionStorage.setItem("verdão-velani-checkout", JSON.stringify({ input: customer }));
+    sessionStorage.setItem("verdão-fruitfy-v2-checkout", JSON.stringify({ input: customer }));
     expect(readCheckoutCustomer()).toEqual(customer);
-    sessionStorage.setItem("verdão-velani-checkout", JSON.stringify({ input: { customerName: "Ana Silva" } }));
+    sessionStorage.setItem("verdão-fruitfy-v2-checkout", JSON.stringify({ input: { customerName: "Ana Silva" } }));
     expect(readCheckoutCustomer()).toBeNull();
     sessionStorage.clear();
   });

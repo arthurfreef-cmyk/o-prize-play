@@ -5,15 +5,13 @@ import { z } from "zod";
 import { prepareFruitfyCheckout, createFruitfyPayment, getFruitfyPaymentStatus } from "@/lib/fruitfy.functions";
 import { checkoutInputSchema, paymentSchema, SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, type CheckoutInput, type PixPayment } from "@/lib/payments";
 
-const storageKey = "verdão-fruitfy-checkout";
-const legacyStorageKey = "verdão-velani-checkout";
+const storageKey = "verdão-fruitfy-v2-checkout";
 const savedSchema = z.object({ input: checkoutInputSchema, intent: z.string(), payment: paymentSchema.optional() });
 type SavedCheckout = z.infer<typeof savedSchema>;
 function readSaved(): SavedCheckout | null {
   try {
-    const raw = sessionStorage.getItem(storageKey) ?? sessionStorage.getItem(legacyStorageKey);
+    const raw = sessionStorage.getItem(storageKey);
     const saved = savedSchema.parse(JSON.parse(raw ?? "null"));
-    if (saved && !sessionStorage.getItem(storageKey)) sessionStorage.setItem(storageKey, JSON.stringify(saved));
     return saved;
   } catch { return null; }
 }

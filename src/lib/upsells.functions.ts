@@ -6,13 +6,12 @@ import { buildCharge, createPixCharge, getOrderStatus, fruitfyCredentials, signC
 
 const tokenSchema = z.object({ token: z.string().min(10).max(4000) });
 const unavailable = "O pagamento ainda não está disponível.";
-const signingSecret = () => process.env["FRUITFY_CHECKOUT_SIGNING_SECRET"] ?? process.env["VELANI_PAYMENT_SIGNING_SECRET"];
 
 /** Signs an intent binding the offer, customer and a server-generated retry key. */
 export const prepareUpsellCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => upsellCheckoutInputSchema.parse(input))
   .handler(async ({ data }): Promise<PaymentResult<string>> => {
-    const secret = signingSecret();
+    const secret = process.env["FRUITFY_CHECKOUT_SIGNING_SECRET"];
     if (!secret) return { ok: false, status: 503, error: unavailable };
     if (!upsellPrices[data.offer]) return { ok: false, status: 400, error: "Esta oferta ainda não está disponível para pagamento." };
     return { ok: true, data: await signCapability({ ...data, kind: "upsell", key: crypto.randomUUID(), exp: Date.now() + 30 * 60 * 1000 }, secret) };
@@ -21,7 +20,7 @@ export const prepareUpsellCheckout = createServerFn({ method: "POST" })
 export const createUpsellPayment = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => tokenSchema.parse(input))
   .handler(async ({ data }): Promise<PaymentResult<PixPayment>> => {
-    const secret = signingSecret();
+    const secret = process.env["FRUITFY_CHECKOUT_SIGNING_SECRET"];
     const credentials = fruitfyCredentials();
     if (!secret || !credentials) return { ok: false, status: 503, error: unavailable };
     try {
@@ -39,7 +38,7 @@ export const createUpsellPayment = createServerFn({ method: "POST" })
 export const getUpsellPaymentStatus = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => tokenSchema.parse(input))
   .handler(async ({ data }): Promise<PaymentResult<PaymentStatus>> => {
-    const secret = signingSecret();
+    const secret = process.env["FRUITFY_CHECKOUT_SIGNING_SECRET"];
     const credentials = fruitfyCredentials();
     if (!secret || !credentials) return { ok: false, status: 503, error: "A consulta de pagamento não está disponível." };
     try {
