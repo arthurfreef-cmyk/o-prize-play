@@ -57,9 +57,7 @@ export const getFruitfyPaymentStatus = createServerFn({ method: "POST" })
         // New receipts carry the customer data needed for the paid update, so
         // it no longer depends on sessionStorage surviving a refresh/browser restart.
         // Keep the intent-token fallback for receipts created by older deployments.
-        const customer = receipt.customer ?? (data.intentToken
-          ? (() => null)()
-          : null);
+        const customer = receipt.customer ?? null;
         let orderCustomer = customer;
         if (!orderCustomer && data.intentToken) {
           const intent = intentSchema.parse(await verifyCapability(data.intentToken, secret));
