@@ -4,13 +4,14 @@ import { checkoutInputSchema, intentSchema, receiptSchema, type PaymentResult, t
 import { buildShippingCharge, createPixCharge, getOrderStatus, fruitfyCredentials, signCapability, verifyCapability, PaymentError, sendUtmifyOrder } from "./fruitfy.server";
 
 const tokenSchema = z.object({ token: z.string().min(10).max(4000) });
+const statusInputSchema = tokenSchema.extend({ intentToken: z.string().min(10).max(4000).optional() });
 
 export const prepareFruitfyCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInputSchema.parse(input))
   .handler(async ({ data }): Promise<PaymentResult<string>> => {
     const secret = process.env["FRUITFY_CHECKOUT_SIGNING_SECRET"];
     if (!secret) return { ok: false, status: 503, error: "O pagamento ainda não está disponível." };
-    return { ok: true, data: await signCapability({ ...data, kind: "checkout", key: crypto.randomUUID(), exp: Date.now() + 30 * 60 * 1000 }, secret) };
+    return { ok: true, data: await signCapability({ ...data, kind: "checkout", key: crypto.randomUUID(), exp: Date.now() + 24 * 60 * 60 * 1000 }, secret) };
   });
 
 export const createFruitfyPayment = createServerFn({ method: "POST" })
@@ -29,7 +30,7 @@ export const createFruitfyPayment = createServerFn({ method: "POST" })
       };
       const token = await signCapability({
         kind: "receipt", id: charge.orderId, amount: chargeBody.amount,
-        createdAt, customer: intent, trackingParameters, exp: Date.now() + 24 * 60 * 60 * 1000,
+        createdAt, checkoutKey: intent.key, trackingParameters, exp: Date.now() + 24 * 60 * 60 * 1000,
       }, secret);
       await sendUtmifyOrder({
         orderId: charge.orderId, amount: chargeBody.amount, createdAt,
@@ -42,7 +43,7 @@ export const createFruitfyPayment = createServerFn({ method: "POST" })
   });
 
 export const getFruitfyPaymentStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => tokenSchema.parse(input))
+  .inputValidator((input: unknown) => statusInputSchema.parse(input))
   .handler(async ({ data }): Promise<PaymentResult<PaymentStatus>> => {
     const secret = process.env["FRUITFY_CHECKOUT_SIGNING_SECRET"];
     const credentials = fruitfyCredentials();
@@ -50,10 +51,12 @@ export const getFruitfyPaymentStatus = createServerFn({ method: "POST" })
     try {
       const receipt = receiptSchema.parse(await verifyCapability(data.token, secret));
       const status = await getOrderStatus(credentials, receipt.id, receipt.amount);
-      if (status === "paid") {
+      if (status === "paid" && data.intentToken) {
+        const intent = intentSchema.parse(await verifyCapability(data.intentToken, secret));
+        if (intent.key !== receipt.checkoutKey) throw new PaymentError(403, "A sessão de checkout não corresponde a este pagamento.");
         await sendUtmifyOrder({
           orderId: receipt.id, amount: receipt.amount, createdAt: receipt.createdAt,
-          customer: receipt.customer, trackingParameters: receipt.trackingParameters, status: "paid",
+          customer: intent, trackingParameters: receipt.trackingParameters, status: "paid",
         });
       }
       return { ok: true, data: status };
