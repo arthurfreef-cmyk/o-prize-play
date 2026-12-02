@@ -70,9 +70,14 @@ const statusMap: Record<string, PaymentStatus> = {
   failed: "failed", refused: "failed",
 };
 export async function getOrderStatus(credentials: FruitfyCredentials, orderId: string, amount: number): Promise<PaymentStatus> {
-  const order = z.object({ uuid: z.string(), status: z.string(), total_gross_amount: z.number() })
-    .parse(await requestFruitfy(`/order/${encodeURIComponent(orderId)}`, credentials));
-  if (order.uuid !== orderId || order.total_gross_amount !== amount) throw new PaymentError(502, "Pedido divergente.");
+  const order = z.object({
+    id: z.string().optional(), uuid: z.string().optional(),
+    status: z.string(), total_gross_amount: z.number(),
+  }).parse(await requestFruitfy(`/order/${encodeURIComponent(orderId)}`, credentials));
+  const returnedOrderId = order.id ?? order.uuid;
+  if (!returnedOrderId || returnedOrderId !== orderId || order.total_gross_amount !== amount) {
+    throw new PaymentError(502, "Pedido divergente.");
+  }
   return statusMap[order.status] ?? "processing";
 }
 
