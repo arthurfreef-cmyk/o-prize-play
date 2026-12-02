@@ -43,11 +43,13 @@ async function requestFruitfy(path: string, credentials: FruitfyCredentials, bod
     errors: z.record(z.string(), z.array(z.string())).optional(),
   }).safeParse(payload);
   if (!response.ok || !envelope.success || !envelope.data.success) {
-    const fieldError = envelope.success ? Object.values(envelope.data.errors ?? {})[0]?.[0] : undefined;
-    const message = fieldError ?? (envelope.success ? envelope.data.message : undefined) ?? "Não foi possível concluir o pagamento.";
+    const body = envelope.success ? envelope.data : null;
+    const fieldError = body ? Object.values(body.errors ?? {})[0]?.[0] : undefined;
+    const message = fieldError ?? body?.message ?? "Não foi possível concluir o pagamento.";
     console.error("Fruitfy request failed", response.status, message);
     throw new PaymentError(response.status, message);
   }
+  if (envelope.data.data === undefined) throw new PaymentError(502, "A Fruitfy retornou uma resposta incompleta.");
   return envelope.data.data;
 }
 
