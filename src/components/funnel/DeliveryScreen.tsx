@@ -138,7 +138,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
                 <input type="checkbox" checked={addAbelFerreira} disabled={checkout.isCreating} onChange={(event) => setAddAbelFerreira(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-[#075b32]">Personalização Abel Ferreira</span>
-                  <span className="block text-xs text-slate-600">Estampa temática com referência ao treinador</span>
+                  <span className="block text-xs text-slate-600">Autógrafo exclusivo do treinador</span>
                 </span>
                 <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
               </label>
