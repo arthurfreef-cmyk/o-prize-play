@@ -69,7 +69,7 @@ export function WheelScreen({ onWin, score }: { onWin: (prize: Prize) => void; s
   };
 
   return (
-    <main className="min-h-[calc(100svh-5rem)] bg-[#f5f7f5] px-3 pb-7 pt-3 sm:px-4 sm:pb-10 sm:pt-6 text-center text-slate-900">
+    <main data-utmify-event="ViewContent" className="utmify-view-content min-h-[calc(100svh-5rem)] bg-[#f5f7f5] px-3 pb-7 pt-3 sm:px-4 sm:pb-10 sm:pt-6 text-center text-slate-900">
       <div className="mx-auto max-w-md">
         <h1 className="mt-2 text-2xl sm:mt-4 sm:text-2xl font-extrabold leading-tight text-emerald-950 sm:text-3xl">
           Você chegou à roleta!
