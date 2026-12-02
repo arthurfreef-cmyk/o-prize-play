@@ -37,3 +37,6 @@ use the editor.
 
 - Shipping and upsells read only FRUITFY_CHECKOUT_SIGNING_SECRET inside server handlers; versioned browser checkout keys isolate receipts after signing-key replacement. Why: prevent reuse of signatures from retired integrations.
 - Fruitfy requests use https://api.fruitfy.io/api as the shared base URL for charge creation and order reads. Why: the host root does not expose these endpoints; regression tests assert both complete URLs.
+
+## Tracking
+- Centralize ad measurement in src/lib/tracking.ts: UTMify owns PageView/ViewContent, while validated Lead, InitiateCheckout, AddPaymentInfo and Purchase use Meta standard events with stable non-PII IDs and server-confirmed amounts. Why: avoid duplicate page events and report purchases only after validated payment status.

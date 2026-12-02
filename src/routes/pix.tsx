@@ -46,6 +46,7 @@ function PixPage() {
               isChecking={checkout.isChecking}
               statusError={checkout.statusError}
               onCheck={checkout.check}
+              amountCents={checkout.amountCents}
               amountLabel={checkout.amountLabel}
               subject="do pedido"
             />

@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2, MapPin, ShieldCheck } from "lucide-react";
 import type { Prize } from "@/data/funnel";
 import { customerSchema, type Customer } from "@/lib/payments";
+import { createFunnelEventId, trackFunnelEvent } from "@/lib/tracking";
 
 type AddressForm = {
   nome: string;
@@ -95,6 +96,10 @@ export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer
       return;
     }
     setFormError("");
+    void trackFunnelEvent("Lead", {
+      eventId: createFunnelEventId(),
+      contentName: prize.name,
+    });
     onDone(parsed.data);
   };
 
@@ -125,7 +130,7 @@ export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer
           <p className="mt-1 text-sm text-white/85">Só falta informar os dados para continuar.</p>
         </header>
 
-        <form onSubmit={submit} data-utmify-event="Lead" className="utmify-lead-form space-y-4 p-4 sm:space-y-5 sm:p-6">
+        <form onSubmit={submit} className="utmify-lead-form space-y-4 p-4 sm:space-y-5 sm:p-6">
           <div className="flex items-center gap-3 rounded-2xl border border-emerald-800/10 bg-emerald-50 p-3">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
               {prize.image ? <img src={prize.image} alt={prize.name} loading="eager" fetchPriority="high" decoding="async" className="h-full w-full object-contain" /> : <span className="text-3xl">{prize.emoji}</span>}
@@ -179,7 +184,7 @@ export function ClaimScreen({ prize, onDone }: { prize: Prize; onDone: (customer
             Confira se os dados de entrega estão corretos antes de continuar.
           </div>
 
-          <Button type="submit" size="lg" data-utmify-event="Lead" className="utmify-lead-submit h-14 w-full rounded-xl bg-[#087a45] text-base font-black uppercase tracking-wide text-white shadow-lg hover:bg-[#06683a]">
+          <Button type="submit" size="lg" className="utmify-lead-submit h-14 w-full rounded-xl bg-[#087a45] text-base font-black uppercase tracking-wide text-white shadow-lg hover:bg-[#06683a]">
             Continuar com o resgate
           </Button>
         </form>

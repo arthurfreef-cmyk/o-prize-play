@@ -4,7 +4,6 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -13,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { initializeTracking } from "../lib/tracking";
 
 function NotFoundComponent() {
   return (
@@ -114,82 +114,15 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
-        <noscript><img height="1" width="1" style={{ display: "none" }} src="https://www.facebook.com/tr?id=1120115957504526&ev=PageView&noscript=1" alt="" /></noscript>
         <Scripts />
       </body>
     </html>
   );
 }
 
-function MetaPixelTracker() {
-  const pageKey = useRouterState({
-    select: (state) => state.location.pathname + state.location.searchStr,
-  });
-
+function TrackingScripts() {
   useEffect(() => {
-    const pixelWindow = window as typeof window & {
-      fbq?: ((...args: (string | number)[]) => void) & {
-        callMethod?: (...args: (string | number)[]) => void;
-        queue?: unknown[];
-        loaded?: boolean;
-        version?: string;
-      };
-      _fbq?: unknown;
-    };
-
-    if (!pixelWindow.fbq) {
-      type Fbq = ((...args: (string | number)[]) => void) & {
-        callMethod?: (...args: (string | number)[]) => void;
-        queue?: unknown[];
-        loaded?: boolean;
-        version?: string;
-      };
-      const fbq: Fbq = (...args: (string | number)[]) => {
-        if (fbq.callMethod) {
-          fbq.callMethod(...args);
-        } else {
-          fbq.queue?.push(args);
-        }
-      };
-      fbq.queue = [];
-      fbq.loaded = true;
-      fbq.version = "2.0";
-      pixelWindow.fbq = fbq;
-      pixelWindow._fbq = fbq;
-
-      const script = document.createElement("script");
-      script.async = true;
-      script.src = "https://connect.facebook.net/en_US/fbevents.js";
-      const firstScript = document.getElementsByTagName("script")[0];
-      if (firstScript?.parentNode) {
-        firstScript.parentNode.insertBefore(script, firstScript);
-      } else {
-        document.head.appendChild(script);
-      }
-      fbq("init", "1120115957504526");
-    }
-
-    pixelWindow.fbq?.("track", "PageView");
-  }, [pageKey]);
-
-  return null;
-}
-
-function UTMifyTracker() {
-  useEffect(() => {
-    const utmifyWindow = window as typeof window & { pixelId?: string };
-    utmifyWindow.pixelId = "6b09f45990c4a123be8c8064";
-
-    const scriptUrl = "https://cdn.utmify.com.br/scripts/pixel/pixel.js";
-    const alreadyLoaded = document.querySelector(`script[src="${scriptUrl}"]`);
-    if (alreadyLoaded) return;
-
-    const script = document.createElement("script");
-    script.src = scriptUrl;
-    script.async = true;
-    script.defer = true;
-    script.dataset["utmify"] = "true";
-    (document.head || document.documentElement).appendChild(script);
+    void initializeTracking();
   }, []);
 
   return null;
@@ -200,8 +133,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MetaPixelTracker />
-      <UTMifyTracker />
+      <TrackingScripts />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

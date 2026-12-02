@@ -79,7 +79,7 @@ export function useFruitfyCheckout() {
       submittingRef.current = true;
       creation.mutate(input, { onSettled: () => { submittingRef.current = false; } });
     },
-    payment, amountLabel, isCreating: creation.isPending, creationError: creation.error?.message,
+    payment, amountCents, amountLabel, isCreating: creation.isPending, creationError: creation.error?.message,
     // A compra só é considerada paga após consulta autenticada do pedido na Fruitfy.
     status: status.data ?? "pending", isChecking: status.isFetching,
     statusError: status.error?.message, check: () => { void status.refetch(); },

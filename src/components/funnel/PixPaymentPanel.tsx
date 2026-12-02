@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { CheckCircle2, Copy, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SHIPPING_LABEL, type PixPayment, type PaymentStatus } from "@/lib/payments";
+import { paymentEventId, trackMetaEvent } from "@/lib/tracking";
 
 export interface PixPaymentPanelProps {
   payment: PixPayment;
@@ -10,6 +11,8 @@ export interface PixPaymentPanelProps {
   isChecking: boolean;
   statusError: string | undefined;
   onCheck: () => void;
+  /** Actual server-confirmed price in cents, also used for measurement. */
+  amountCents: number;
   /** Price shown to the customer; defaults to the shipping fee. */
   amountLabel?: string;
   /** What is being paid, e.g. "do frete". */
@@ -20,17 +23,31 @@ const statusLabels: Record<PaymentStatus, string> = {
   paid: "Pagamento confirmado", expired: "PIX expirado", failed: "Pagamento não concluído", refunded: "Pagamento devolvido",
 };
 
-export function PixPaymentPanel({ payment, status, isChecking, statusError, onCheck, amountLabel = SHIPPING_LABEL, subject = "do frete" }: PixPaymentPanelProps) {
+export function PixPaymentPanel({ payment, status, isChecking, statusError, onCheck, amountCents, amountLabel = SHIPPING_LABEL, subject = "do frete" }: PixPaymentPanelProps) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
+  const trackedRef = useRef(new Set<string>());
   const payable = status === "pending" || status === "processing";
   const expiredByClock = Date.now() >= Date.parse(payment.expiresAt);
+
+  useEffect(() => {
+    const eventName = status === "paid" ? "Purchase" : payable ? "AddPaymentInfo" : null;
+    if (!eventName) return;
+    const dedupeKey = `${payment.token}:${eventName}`;
+    if (trackedRef.current.has(dedupeKey)) return;
+    trackedRef.current.add(dedupeKey);
+
+    const kind = eventName === "Purchase" ? "purchase" : "add-payment-info";
+    void paymentEventId(kind, payment.token)
+      .then((eventId) => trackMetaEvent(eventName, { eventId, amountCents, contentName: subject }))
+      .catch(() => { /* Measurement never interrupts payment status or navigation. */ });
+  }, [payment.token, status, payable, amountCents, subject]);
   const copy = async () => {
     try { await navigator.clipboard.writeText(payment.pixCode); setCopied(true); setCopyError(""); }
     catch { setCopyError("Não foi possível copiar automaticamente. Selecione e copie o código abaixo."); }
   };
   return (
-    <section aria-label="Pagamento PIX" data-utmify-event={status === "paid" ? "Purchase" : payable ? "AddPaymentInfo" : undefined} className={`utmify-payment-panel ${status === "paid" ? "utmify-purchase-confirmed" : payable ? "utmify-add-payment-info" : ""} mt-5 space-y-4 border-t border-border pt-5 text-center`}>
+    <section aria-label="Pagamento PIX" className="utmify-payment-panel mt-5 space-y-4 border-t border-border pt-5 text-center">
       <div aria-live="polite" className="flex items-center justify-center gap-2 font-bold text-primary">
         {status === "paid" ? <CheckCircle2 className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
         {statusLabels[status]}

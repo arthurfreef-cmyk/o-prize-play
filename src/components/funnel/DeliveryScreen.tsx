@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/payments";
 import { useFruitfyCheckout } from "@/hooks/use-fruitfy-checkout";
 import { cn } from "@/lib/utils";
+import { createFunnelEventId, trackFunnelEvent } from "@/lib/tracking";
 
 export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
   const [size, setSize] = useState<string>("");
@@ -21,6 +22,9 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   const [paymentRequested, setPaymentRequested] = useState(false);
   const checkout = useFruitfyCheckout();
   const navigate = useNavigate();
+  const checkoutTrackedRef = useRef(false);
+  const amountCents = SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0) +
+    (addVitorRoque ? VITOR_ROQUE_AMOUNT : 0) + (addAbelFerreira ? ABEL_FERREIRA_AMOUNT : 0) + (addSosaAutograph ? SOSA_AUTOGRAPH_AMOUNT : 0);
 
   // Ignore any PIX restored from an older browser session. The delivery step
   // must remain visible until the customer explicitly requests payment here.
@@ -49,6 +53,14 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
       return;
     }
     setValidationError("");
+    if (!checkoutTrackedRef.current) {
+      checkoutTrackedRef.current = true;
+      void trackFunnelEvent("InitiateCheckout", {
+        eventId: createFunnelEventId(),
+        amountCents,
+        contentName: prize.name,
+      });
+    }
     setPaymentRequested(true);
     checkout.begin(input.data);
   };
@@ -171,7 +183,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
             ))}
           </div>
 
-          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0) + (addVitorRoque ? VITOR_ROQUE_AMOUNT : 0) + (addAbelFerreira ? ABEL_FERREIRA_AMOUNT : 0) + (addSosaAutograph ? SOSA_AUTOGRAPH_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
+          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {(amountCents / 100).toFixed(2).replace(".", ",")}</span></p>
           <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" data-utmify-event="InitiateCheckout" className="utmify-initiate-checkout mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
             {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
