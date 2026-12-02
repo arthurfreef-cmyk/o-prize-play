@@ -91,8 +91,6 @@ function loadUtmifyUtms(): void {
   script.async = true;
   script.defer = true;
   script.src = src;
-  script.setAttribute("data-utmify-prevent-xcod-sck", "");
-  script.setAttribute("data-utmify-prevent-subids", "");
   script.addEventListener("error", () => { utmifyUtmsRequested = false; }, { once: true });
   document.head.appendChild(script);
 }
