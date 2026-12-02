@@ -52,7 +52,7 @@ export function PixPaymentPanel({ payment, status, isChecking, statusError, onCh
           </>}
           {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}
         </>
-      ) : <p className="text-sm text-muted-foreground">{status === "expired" ? "Este código não aceita mais pagamentos." : "Consulte a Velani para verificar os detalhes desta transação."}</p>}
+      ) : <p className="text-sm text-muted-foreground">{status === "expired" ? "Este código não aceita mais pagamentos." : "Consulte a Fruitfy para verificar os detalhes desta transação."}</p>}
       {statusError && <p role="alert" className="text-sm text-destructive">{statusError}</p>}
       <Button type="button" variant="outline" disabled={isChecking} onClick={onCheck} className="h-11 w-full gap-2">
         {isChecking ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <RefreshCw className="h-4 w-4" />}
