@@ -63,7 +63,8 @@ export function useFruitfyCheckout() {
     enabled: payment !== null,
     queryFn: async () => {
       if (!payment) throw new Error("Nenhum PIX foi gerado.");
-      const result = await getStatus({ data: { token: payment.token } });
+      const savedCheckout = readSaved();
+      const result = await getStatus({ data: { token: payment.token, ...(savedCheckout?.intent ? { intentToken: savedCheckout.intent } : {}) } });
       if (!result.ok) throw new Error(result.error);
       return result.data;
     },
