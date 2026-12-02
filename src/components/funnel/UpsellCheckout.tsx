@@ -9,7 +9,7 @@ export interface UpsellCheckoutProps { offer: UpsellSlug; price: UpsellPrice; ac
 
 /** Accept button that generates a PIX da Fruitfy for the offer and moves on once the server confirms payment. */
 export function UpsellCheckout({ offer, price, acceptLabel, next }: UpsellCheckoutProps) {
-  const checkout = useUpsellCheckout();
+  const checkout = useUpsellCheckout(offer);
   const [customerError, setCustomerError] = useState("");
   useEffect(() => {
     if (checkout.status === "paid") window.location.assign(next);
