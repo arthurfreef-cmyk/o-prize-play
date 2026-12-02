@@ -82,7 +82,8 @@ export async function getOrderStatus(credentials: FruitfyCredentials, orderId: s
     amount: z.union([z.number(), z.string()]).optional(),
   });
   const order = orderSchema.parse(raw);
-  const returnedOrderIds = [order.uuid, order.order_id, order.id].filter((value): value is string => typeof value === "string");\n  const idMatches = returnedOrderIds.includes(orderId);
+  const returnedOrderIds = [order.uuid, order.order_id, order.id].filter((value): value is string => typeof value === "string");
+  const idMatches = returnedOrderIds.includes(orderId);
   const rawAmount = order.total_gross_amount ?? order.total_amount ?? order.amount;
   const numericAmount = typeof rawAmount === "string" ? Number(rawAmount.replace(",", ".")) : rawAmount;
   const amountInCents = typeof numericAmount === "number" && Number.isFinite(numericAmount)
