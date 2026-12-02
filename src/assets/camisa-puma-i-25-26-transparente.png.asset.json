@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "dc44e9be-fb4b-42fb-bb92-70cbf4842d64",
-  "project_id": "ebfd1ff7-6aed-4577-bb9c-9226b680b395",
-  "url": "/__l5e/assets-v1/dc44e9be-fb4b-42fb-bb92-70cbf4842d64/camisa-puma-i-25-26-transparente.png",
-  "r2_key": "a/v1/ebfd1ff7-6aed-4577-bb9c-9226b680b395/dc44e9be-fb4b-42fb-bb92-70cbf4842d64/camisa-puma-i-25-26-transparente.png",
-  "original_filename": "camisa-puma-i-25-26-transparente.png",
-  "size": 671340,
   "content_type": "image/png",
-  "created_at": "2026-12-01T14:30:15Z"
+  "created_at": "2026-12-01T14:30:15Z",
+  "original_filename": "camisa-puma-i-25-26-transparente.png",
+  "project_id": "a17535d0-0218-459e-8807-806aff4243b4",
+  "r2_key": "a/v1/a17535d0-0218-459e-8807-806aff4243b4/dc44e9be-fb4b-42fb-bb92-70cbf4842d64/camisa-puma-i-25-26-transparente.png",
+  "size": 671340,
+  "url": "/__l5e/assets-v1/dc44e9be-fb4b-42fb-bb92-70cbf4842d64/camisa-puma-i-25-26-transparente.png",
+  "version": 1
 }

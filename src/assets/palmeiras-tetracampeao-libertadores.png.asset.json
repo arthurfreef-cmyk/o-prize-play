@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "84f001b0-5323-479b-bef4-04386b242a89",
-  "project_id": "ebfd1ff7-6aed-4577-bb9c-9226b680b395",
-  "url": "/__l5e/assets-v1/84f001b0-5323-479b-bef4-04386b242a89/palmeiras-tetracampeao-libertadores.png",
-  "r2_key": "a/v1/ebfd1ff7-6aed-4577-bb9c-9226b680b395/84f001b0-5323-479b-bef4-04386b242a89/palmeiras-tetracampeao-libertadores.png",
-  "original_filename": "palmeiras-tetracampeao-libertadores.png",
-  "size": 352584,
   "content_type": "image/webp",
-  "created_at": "2026-12-02T08:42:05Z"
+  "created_at": "2026-12-02T08:42:05Z",
+  "original_filename": "palmeiras-tetracampeao-libertadores.png",
+  "project_id": "a17535d0-0218-459e-8807-806aff4243b4",
+  "r2_key": "a/v1/a17535d0-0218-459e-8807-806aff4243b4/84f001b0-5323-479b-bef4-04386b242a89/palmeiras-tetracampeao-libertadores.png",
+  "size": 352584,
+  "url": "/__l5e/assets-v1/84f001b0-5323-479b-bef4-04386b242a89/palmeiras-tetracampeao-libertadores.png",
+  "version": 1
 }
