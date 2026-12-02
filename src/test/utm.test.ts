@@ -41,6 +41,23 @@ describe("captura e propagação de UTMs", () => {
     expect(getTrackingParameters()).toMatchObject(campaignValues);
   });
 
+  it("não deixa uma atribuição antiga do armazenamento sobrescrever a captura mais recente", () => {
+    getTrackingParameters();
+    window.history.replaceState({}, "", "/?utm_source=TikTok&utm_campaign=campanha-nova");
+    const latest = getTrackingParameters();
+    window.history.replaceState({}, "", "/checkout");
+    window.localStorage.setItem("verdao-attribution-v1", JSON.stringify({
+      ...campaignValues,
+      utm_source: "Facebook",
+      utm_campaign: "campanha-antiga",
+    }));
+    expect(getTrackingParameters()).toMatchObject({
+      utm_source: "TikTok",
+      utm_campaign: "campanha-nova",
+    });
+    expect(latest.utm_source).toBe("TikTok");
+  });
+
   it("preserva parâmetros próprios do destino sem copiar dados de pagamento", () => {
     const result = new URL(withUtmParams("/upsell2?oferta=camisa"), window.location.origin);
     expect(result.searchParams.get("oferta")).toBe("camisa");
