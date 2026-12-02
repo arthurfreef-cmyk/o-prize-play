@@ -89,36 +89,85 @@ export async function sendUtmifyOrder(input: {
     trackingKeys,
   });
 
-  try {
-    const response = await fetch("https://api.utmify.com.br/api-credentials/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-token": apiToken },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) {
-      // Do not log the response body: provider errors can contain customer data.
+  const endpoint = "https://api.utmify.com.br/api-credentials/orders";
+  const normalizedTracking = {
+    src: input.trackingParameters.src ?? null,
+    sck: input.trackingParameters.sck ?? null,
+    utm_source: input.trackingParameters.utm_source ?? null,
+    utm_campaign: input.trackingParameters.utm_campaign ?? null,
+    utm_medium: input.trackingParameters.utm_medium ?? null,
+    utm_content: input.trackingParameters.utm_content ?? null,
+    utm_term: input.trackingParameters.utm_term ?? null,
+  };
+  const payload = {
+    orderId: input.orderId,
+    platform: "Fruitfy",
+    paymentMethod: "pix",
+    status: input.status,
+    createdAt: utcDate(input.createdAt),
+    approvedDate: input.status === "paid" ? utcDate(new Date()) : null,
+    refundedAt: null,
+    customer: {
+      name: input.customer.customerName,
+      email: input.customer.email,
+      phone: input.customer.phone,
+      document: input.customer.cpf,
+      country: "BR",
+    },
+    products: [{
+      id: fruitfyProductId(),
+      name: "Pedido Desafio do Verdão",
+      planId: null,
+      planName: null,
+      quantity: 1,
+      priceInCents: input.amount,
+    }],
+    trackingParameters: normalizedTracking,
+    commission: {
+      totalPriceInCents: input.amount,
+      gatewayFeeInCents: 0,
+      userCommissionInCents: input.amount,
+    },
+  };
+
+  // Retry transient network/5xx failures. The same orderId makes retries
+  // idempotent at UTMify and updates the existing order instead of duplicating it.
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-token": apiToken },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (response.ok) {
+        console.info("UTMify order sync accepted", {
+          httpStatus: response.status,
+          status: input.status,
+          hasTracking: trackingKeys.length > 0,
+          trackingKeys,
+          attempt,
+        });
+        return;
+      }
       console.error("UTMify order sync rejected", {
         httpStatus: response.status,
         status: input.status,
         hasTracking: trackingKeys.length > 0,
         trackingKeys,
+        attempt,
       });
-      return;
+      if (response.status < 500 || attempt === 3) return;
+    } catch (error) {
+      console.error("UTMify order sync request failed", {
+        status: input.status,
+        hasTracking: trackingKeys.length > 0,
+        trackingKeys,
+        attempt,
+        errorType: error instanceof Error ? error.name : "UnknownError",
+      });
+      if (attempt === 3) return;
     }
-    console.info("UTMify order sync accepted", {
-      httpStatus: response.status,
-      status: input.status,
-      hasTracking: trackingKeys.length > 0,
-      trackingKeys,
-    });
-  } catch (error) {
-    console.error("UTMify order sync request failed", {
-      status: input.status,
-      hasTracking: trackingKeys.length > 0,
-      trackingKeys,
-      errorType: error instanceof Error ? error.name : "UnknownError",
-    });
   }
 }
 
