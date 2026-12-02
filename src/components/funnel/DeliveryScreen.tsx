@@ -163,7 +163,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
           </div>
 
           <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0) + (addVitorRoque ? VITOR_ROQUE_AMOUNT : 0) + (addAbelFerreira ? ABEL_FERREIRA_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
-          <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" className="mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
+          <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" data-utmify-event="InitiateCheckout" className="utmify-initiate-checkout mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
             {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
           </Button>
