@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initializeTracking } from "../lib/tracking";
+import { captureTrackingParameters } from "../lib/utm";
 
 function NotFoundComponent() {
   return (
@@ -122,6 +123,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function TrackingScripts() {
   useEffect(() => {
+    captureTrackingParameters();
     void initializeTracking();
   }, []);
 
