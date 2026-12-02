@@ -5,7 +5,7 @@ const DEFAULT_FRUITFY_PRODUCT_ID = "a35baed0-b522-4d20-866b-802a0f0868af";
 export function fruitfyProductId() {
   return process.env["FRUITFY_PRODUCT_ID"]?.trim() || DEFAULT_FRUITFY_PRODUCT_ID;
 }
-const FRUITFY_URL = "https://api.fruitfy.io";
+const FRUITFY_URL = "https://api.fruitfy.io/api";
 
 type ChargeCustomer = { customerName: string; email: string; phone: string; cpf: string };
 export function buildCharge(customer: ChargeCustomer, amount: number) {
