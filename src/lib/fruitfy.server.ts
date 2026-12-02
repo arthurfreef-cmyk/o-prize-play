@@ -52,37 +52,6 @@ export async function sendUtmifyOrder(input: {
     return;
   }
 
-  const payload = {
-    orderId: input.orderId,
-    platform: "Fruitfy",
-    paymentMethod: "pix",
-    status: input.status,
-    createdAt: utcDate(input.createdAt),
-    approvedDate: input.status === "paid" ? utcDate(new Date()) : null,
-    refundedAt: null,
-    customer: {
-      name: input.customer.customerName,
-      email: input.customer.email,
-      phone: input.customer.phone,
-      document: input.customer.cpf,
-      country: "BR",
-    },
-    products: [{
-      id: fruitfyProductId(),
-      name: "Pedido Desafio do Verdão",
-      planId: null,
-      planName: null,
-      quantity: 1,
-      priceInCents: input.amount,
-    }],
-    trackingParameters: input.trackingParameters,
-    commission: {
-      totalPriceInCents: input.amount,
-      gatewayFeeInCents: 0,
-      userCommissionInCents: input.amount,
-    },
-  };
-
   console.info("UTMify order sync started", {
     status: input.status,
     hasTracking: trackingKeys.length > 0,
