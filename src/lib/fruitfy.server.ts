@@ -97,6 +97,7 @@ export async function sendUtmifyOrder(input: {
       gatewayFeeInCents: 0,
       userCommissionInCents: input.amount,
     },
+    isTest: false,
   };
 
   // Retry transient network/5xx failures. The same orderId makes retries
@@ -109,6 +110,7 @@ export async function sendUtmifyOrder(input: {
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(10000),
       });
+      const responseBody = await response.text();
       if (response.ok) {
         console.info("UTMify order sync accepted", {
           httpStatus: response.status,
@@ -119,12 +121,16 @@ export async function sendUtmifyOrder(input: {
         });
         return;
       }
+      // Keep the provider's validation reason in server logs. Without this,
+      // malformed payloads looked like successful PIX creation and were hard
+      // to diagnose; never log the request body, API token, or customer data.
       console.error("UTMify order sync rejected", {
         httpStatus: response.status,
         status: input.status,
         hasTracking: trackingKeys.length > 0,
         trackingKeys,
         attempt,
+        providerMessage: responseBody.slice(0, 1000),
       });
       if (response.status < 500 || attempt === 3) return;
     } catch (error) {
