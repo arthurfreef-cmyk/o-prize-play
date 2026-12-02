@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { prepareFruitfyCheckout, createFruitfyPayment, getFruitfyPaymentStatus } from "@/lib/fruitfy.functions";
 import { checkoutInputSchema, paymentSchema, SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, type CheckoutInput, type PixPayment } from "@/lib/payments";
+import { getTrackingParameters } from "@/lib/utm";
 
 const storageKey = "verdão-fruitfy-v2-checkout";
 const savedSchema = z.object({ input: checkoutInputSchema, intent: z.string(), payment: paymentSchema.optional() });
@@ -29,14 +30,15 @@ export function useFruitfyCheckout() {
   const creation = useMutation({
     retry: false,
     mutationFn: async (input: CheckoutInput): Promise<PixPayment> => {
+      const attributedInput: CheckoutInput = { ...input, trackingParameters: getTrackingParameters() };
       const previous = savedRef.current ?? readSaved();
-      const matches = previous && JSON.stringify(previous.input) === JSON.stringify(input);
+      const matches = previous && JSON.stringify(previous.input) === JSON.stringify(attributedInput);
       let saved = matches ? previous : null;
       if (saved?.payment) return saved.payment;
       if (!saved) {
-        const result = await prepare({ data: input });
+        const result = await prepare({ data: attributedInput });
         if (!result.ok) throw new Error(result.error);
-        saved = { input, intent: result.data };
+        saved = { input: attributedInput, intent: result.data };
         savedRef.current = saved;
         storeSaved(saved);
       }
