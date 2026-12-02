@@ -65,7 +65,7 @@ describe("checkout Fruitfy", () => {
       eventId: "0123456789abcdef01234567",
     })));
     // Once the provider returns the PIX, the funnel opens the dedicated payment slug.
-    await waitFor(() => expect(nav).toHaveBeenCalledWith({ to: "/pix" }));
+    await waitFor(() => expect(nav).toHaveBeenCalledWith({ href: "/pix" }));
     expect(screen.queryByLabelText("Código PIX copia e cola")).toBeNull();
   });
   it("reutiliza o mesmo pedido após falha ao gerar o PIX sem repetir InitiateCheckout", async () => {
@@ -75,7 +75,7 @@ describe("checkout Fruitfy", () => {
     fireEvent.click(screen.getByRole("button", { name: "PAGAR FRETE" }));
     await screen.findByRole("alert");
     fireEvent.click(screen.getByRole("button", { name: "PAGAR FRETE" }));
-    await waitFor(() => expect(nav).toHaveBeenCalledWith({ to: "/pix" }));
+    await waitFor(() => expect(nav).toHaveBeenCalledWith({ href: "/pix" }));
     expect(api.prepare).toHaveBeenCalledTimes(1);
     expect(api.create).toHaveBeenCalledTimes(2);
     expect(api.create.mock.calls[0]).toEqual(api.create.mock.calls[1]);

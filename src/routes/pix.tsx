@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import logo from "@/assets/palmeiras-logo.png";
 import { PixPaymentPanel } from "@/components/funnel/PixPaymentPanel";
 import { useFruitfyCheckout } from "@/hooks/use-fruitfy-checkout";
+import { withUtmParams } from "@/lib/utm";
 
 export const Route = createFileRoute("/pix")({
   ssr: false,
@@ -24,7 +25,7 @@ function PixPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (checkout.status === "paid") void navigate({ to: "/upsell1" });
+    if (checkout.status === "paid") void navigate({ href: withUtmParams("/upsell1") });
   }, [checkout.status, navigate]);
 
   return (
@@ -54,7 +55,7 @@ function PixPage() {
             <div className="py-8 text-center">
               <h2 className="text-lg font-extrabold text-[#075b32]">Nenhum PIX encontrado</h2>
               <p className="mt-2 text-sm text-slate-600">Volte à etapa anterior e gere seu pagamento.</p>
-              <a href="/" className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-[#087a45] px-6 text-sm font-bold text-white">Voltar ao início</a>
+              <a href={withUtmParams("/")} className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-[#087a45] px-6 text-sm font-bold text-white">Voltar ao início</a>
             </div>
           )}
         </div>

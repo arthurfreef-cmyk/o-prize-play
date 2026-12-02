@@ -5,6 +5,7 @@ import { useUpsellCheckout, readCheckoutCustomer } from "@/hooks/use-upsell-chec
 import type { UpsellPrice, UpsellSlug } from "@/lib/upsells";
 import { PixPaymentPanel } from "./PixPaymentPanel";
 import { createFunnelEventId, trackFunnelEvent } from "@/lib/tracking";
+import { withUtmParams } from "@/lib/utm";
 
 export interface UpsellCheckoutProps { offer: UpsellSlug; price: UpsellPrice; acceptLabel: string; next: string }
 
@@ -14,7 +15,7 @@ export function UpsellCheckout({ offer, price, acceptLabel, next }: UpsellChecko
   const [customerError, setCustomerError] = useState("");
   const checkoutTrackedRef = useRef(false);
   useEffect(() => {
-    if (checkout.status === "paid") window.location.assign(next);
+    if (checkout.status === "paid") window.location.assign(withUtmParams(next));
   }, [checkout.status, next]);
 
   return (

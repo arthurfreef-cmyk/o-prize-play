@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/palmeiras-logo.png";
 import { isUpsellSlug, upsellPrices, type UpsellSlug } from "@/lib/upsells";
 import { UpsellCheckout } from "@/components/funnel/UpsellCheckout";
+import { withUtmParams } from "@/lib/utm";
 
 type Offer = {
   title: string;
@@ -80,7 +81,7 @@ export function UpsellPage({ slug }: { slug: string }) {
           <div className="text-6xl">💚</div>
           <h1 className="mt-5 text-3xl font-black text-[#075b32]">Obrigado, torcedor!</h1>
           <p className="mt-3 text-base leading-relaxed text-slate-700">As etapas desta experiência foram concluídas. Consulte as confirmações do seu pedido e os canais oficiais para acompanhar a entrega.</p>
-          <Button onClick={() => { window.location.assign("/"); }} className="mt-7 h-14 w-full rounded-xl text-base font-black">VOLTAR AO INÍCIO</Button>
+          <Button onClick={() => { window.location.assign(withUtmParams("/")); }} className="mt-7 h-14 w-full rounded-xl text-base font-black">VOLTAR AO INÍCIO</Button>
         </section>
         <PageFooter />
       </main>
@@ -93,7 +94,7 @@ export function UpsellPage({ slug }: { slug: string }) {
         <PageHeader />
         <section className="mx-auto flex min-h-[55svh] max-w-md flex-col items-center justify-center text-center">
           <h1 className="text-2xl font-black text-[#075b32]">Página não encontrada</h1>
-          <Button onClick={() => { window.location.assign("/"); }} className="mt-5">Voltar ao início</Button>
+          <Button onClick={() => { window.location.assign(withUtmParams("/")); }} className="mt-5">Voltar ao início</Button>
         </section>
         <PageFooter />
       </main>
@@ -117,8 +118,8 @@ export function UpsellPage({ slug }: { slug: string }) {
         <div className="mt-5 space-y-3">
           {price && isUpsellSlug(slug)
             ? <UpsellCheckout key={slug} offer={slug} price={price} acceptLabel={offer.acceptLabel} next={offer.next} />
-            : <Button onClick={() => { window.location.assign(offer.next); }} className="h-14 w-full rounded-xl text-sm font-black uppercase tracking-wide shadow-lg">{offer.acceptLabel}</Button>}
-          <Button variant="ghost" onClick={() => { window.location.assign(offer.decline); }} className="h-11 w-full text-sm font-semibold text-slate-500">
+            : <Button onClick={() => { window.location.assign(withUtmParams(offer.next)); }} className="h-14 w-full rounded-xl text-sm font-black uppercase tracking-wide shadow-lg">{offer.acceptLabel}</Button>}
+          <Button variant="ghost" onClick={() => { window.location.assign(withUtmParams(offer.decline)); }} className="h-11 w-full text-sm font-semibold text-slate-500">
             Continuar sem adicionar
           </Button>
         </div>

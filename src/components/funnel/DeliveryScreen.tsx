@@ -8,6 +8,7 @@ import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA
 import { useFruitfyCheckout } from "@/hooks/use-fruitfy-checkout";
 import { cn } from "@/lib/utils";
 import { createFunnelEventId, trackFunnelEvent } from "@/lib/tracking";
+import { withUtmParams } from "@/lib/utm";
 
 export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Customer }) {
   const [size, setSize] = useState<string>("");
@@ -30,7 +31,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   // must remain visible until the customer explicitly requests payment here.
   useEffect(() => {
     if (paymentRequested && checkout.payment && !checkout.isCreating) {
-      void navigate({ to: "/pix" });
+      void navigate({ href: withUtmParams("/pix") });
     }
   }, [paymentRequested, checkout.payment, checkout.isCreating, navigate]);
 
