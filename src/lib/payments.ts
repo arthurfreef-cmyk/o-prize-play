@@ -27,6 +27,17 @@ export const customerSchema = z.object({
   cpf: z.string().transform((v) => v.replace(/\D/g, "")).refine(isValidCpf, "CPF inválido"),
 });
 export type Customer = z.infer<typeof customerSchema>;
+export const trackingParametersSchema = z.object({
+  src: z.string().nullable(),
+  sck: z.string().nullable(),
+  utm_source: z.string().nullable(),
+  utm_campaign: z.string().nullable(),
+  utm_medium: z.string().nullable(),
+  utm_content: z.string().nullable(),
+  utm_term: z.string().nullable(),
+});
+export type TrackingParameters = z.infer<typeof trackingParametersSchema>;
+
 export const checkoutInputSchema = customerSchema.extend({
   prizeId: z.union([z.literal(0), z.literal(2), z.literal(3), z.literal(4)]),
   size: z.enum(shirtSizes),
@@ -35,6 +46,7 @@ export const checkoutInputSchema = customerSchema.extend({
   addVitorRoque: z.boolean().optional(),
   addAbelFerreira: z.boolean().optional(),
   addSosaAutograph: z.boolean().optional(),
+  trackingParameters: trackingParametersSchema.optional(),
 });
 export const paymentStatusSchema = z.enum(["pending", "processing", "paid", "failed", "expired", "refunded"]);
 export const paymentSchema = z.object({ token: z.string(), pixCode: z.string().min(1), expiresAt: z.string().datetime(), status: paymentStatusSchema });
@@ -43,4 +55,12 @@ export type PixPayment = z.infer<typeof paymentSchema>;
 export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
 export type PaymentResult<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
 export const intentSchema = checkoutInputSchema.extend({ kind: z.literal("checkout"), key: z.string().uuid(), exp: z.number() });
-export const receiptSchema = z.object({ kind: z.literal("receipt"), id: z.string().min(1).max(200), amount: z.number().int().positive(), exp: z.number() });
+export const receiptSchema = z.object({
+  kind: z.literal("receipt"),
+  id: z.string().min(1).max(200),
+  amount: z.number().int().positive(),
+  exp: z.number(),
+  createdAt: z.string().datetime(),
+  customer: customerSchema,
+  trackingParameters: trackingParametersSchema,
+});
