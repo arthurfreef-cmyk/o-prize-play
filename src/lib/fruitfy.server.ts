@@ -38,8 +38,17 @@ export async function sendUtmifyOrder(input: {
   status: UTMifyOrderStatus;
 }) {
   const apiToken = process.env["UTMIFY_API_TOKEN"]?.trim();
+  const trackingKeys = Object.entries(input.trackingParameters)
+    .filter(([, value]) => typeof value === "string" && value.trim())
+    .map(([key]) => key);
+
   if (!apiToken) {
-    console.warn("UTMify order sync skipped: UTMIFY_API_TOKEN is not configured.");
+    console.error("UTMify order sync skipped", {
+      reason: "missing_api_token",
+      status: input.status,
+      hasTracking: trackingKeys.length > 0,
+      trackingKeys,
+    });
     return;
   }
 
@@ -74,6 +83,12 @@ export async function sendUtmifyOrder(input: {
     },
   };
 
+  console.info("UTMify order sync started", {
+    status: input.status,
+    hasTracking: trackingKeys.length > 0,
+    trackingKeys,
+  });
+
   try {
     const response = await fetch("https://api.utmify.com.br/api-credentials/orders", {
       method: "POST",
@@ -82,13 +97,27 @@ export async function sendUtmifyOrder(input: {
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) {
-      const detail = (await response.text()).slice(0, 1000);
-      console.error("UTMify order sync failed", { status: response.status, detail, orderId: input.orderId });
+      // Do not log the response body: provider errors can contain customer data.
+      console.error("UTMify order sync rejected", {
+        httpStatus: response.status,
+        status: input.status,
+        hasTracking: trackingKeys.length > 0,
+        trackingKeys,
+      });
+      return;
     }
+    console.info("UTMify order sync accepted", {
+      httpStatus: response.status,
+      status: input.status,
+      hasTracking: trackingKeys.length > 0,
+      trackingKeys,
+    });
   } catch (error) {
     console.error("UTMify order sync request failed", {
-      orderId: input.orderId,
-      message: error instanceof Error ? error.message : "Unknown error",
+      status: input.status,
+      hasTracking: trackingKeys.length > 0,
+      trackingKeys,
+      errorType: error instanceof Error ? error.name : "UnknownError",
     });
   }
 }
