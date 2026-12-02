@@ -18,7 +18,7 @@ export function UpsellCheckout({ offer, price, acceptLabel, next }: UpsellChecko
   return (
     <div className="space-y-3">
       {!checkout.payment && (
-        <Button disabled={checkout.isCreating} onClick={() => {
+        <Button data-utmify-event="InitiateCheckout" className="utmify-initiate-checkout" disabled={checkout.isCreating} onClick={() => {
           const customer = readCheckoutCustomer();
           if (!customer) {
             setCustomerError("Volte ao resgate e informe seu nome, e-mail, telefone e CPF para gerar o PIX.");
