@@ -1,20 +1,26 @@
 const UTM_KEYS = ["utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term", "src", "sck"] as const;
 const STORAGE_KEY = "verdao-attribution-v1";
+const COOKIE_KEY = "verdao_attribution";
 const MAX_VALUE_LENGTH = 500;
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 
 export type TrackingParameters = Record<(typeof UTM_KEYS)[number], string | null>;
+
+let memoryAttribution: TrackingParameters | null = null;
 
 function emptyTrackingParameters(): TrackingParameters {
   return Object.fromEntries(UTM_KEYS.map((key) => [key, null])) as TrackingParameters;
 }
 
-function readSavedTrackingParameters(): Partial<TrackingParameters> | null {
-  // Storage is best-effort only: privacy settings or browser restrictions must
-  // never prevent us from reading UTMs from the current URL.
+function sanitize(value: unknown): string | null {
+  return typeof value === "string" && value.trim()
+    ? value.trim().slice(0, MAX_VALUE_LENGTH)
+    : null;
+}
+
+function parseAttribution(raw: string | null): Partial<TrackingParameters> | null {
+  if (!raw) return null;
   try {
-    if (typeof window === "undefined") return null;
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
     return parsed as Partial<TrackingParameters>;
@@ -23,48 +29,76 @@ function readSavedTrackingParameters(): Partial<TrackingParameters> | null {
   }
 }
 
-function persistTrackingParameters(values: TrackingParameters): void {
+function readCookie(): Partial<TrackingParameters> | null {
   try {
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(values));
-    }
+    if (typeof document === "undefined") return null;
+    const prefix = `${COOKIE_KEY}=`;
+    const item = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(prefix));
+    return item ? parseAttribution(decodeURIComponent(item.slice(prefix.length))) : null;
   } catch {
-    // Persistence is optional; the current checkout still receives URL UTMs.
+    return null;
   }
+}
+
+function writeCookie(values: TrackingParameters): void {
+  try {
+    if (typeof document === "undefined") return;
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${COOKIE_KEY}=${encodeURIComponent(JSON.stringify(values))}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
+  } catch {
+    // Cookie persistence is best-effort.
+  }
+}
+
+function readStoredAttribution(): Partial<TrackingParameters> | null {
+  try {
+    if (typeof window === "undefined") return null;
+    return parseAttribution(window.localStorage.getItem(STORAGE_KEY))
+      ?? parseAttribution(window.sessionStorage.getItem(STORAGE_KEY));
+  } catch {
+    try {
+      return parseAttribution(window.sessionStorage.getItem(STORAGE_KEY));
+    } catch {
+      return null;
+    }
+  }
+}
+
+function persist(values: TrackingParameters): void {
+  const serialized = JSON.stringify(values);
+  try { window.localStorage.setItem(STORAGE_KEY, serialized); } catch { /* best-effort */ }
+  try { window.sessionStorage.setItem(STORAGE_KEY, serialized); } catch { /* best-effort */ }
+  writeCookie(values);
 }
 
 export function captureTrackingParameters(): TrackingParameters {
   const values = emptyTrackingParameters();
 
-  // Restore previously captured attribution first, when available.
-  const saved = readSavedTrackingParameters();
-  if (saved) {
+  // Merge oldest fallbacks first; the current URL always has highest priority.
+  const sources = [memoryAttribution, readCookie(), readStoredAttribution()];
+  for (const source of sources) {
+    if (!source) continue;
     for (const key of UTM_KEYS) {
-      const value = saved[key];
-      if (typeof value === "string" && value.trim()) {
-        values[key] = value.trim().slice(0, MAX_VALUE_LENGTH);
-      }
+      const value = sanitize(source[key]);
+      if (value) values[key] = value;
     }
   }
 
-  // Current URL always wins over stored values. Keep this independent from
-  // sessionStorage so a storage exception cannot discard campaign parameters.
   try {
     if (typeof window !== "undefined") {
       const query = new URLSearchParams(window.location.search);
       for (const key of UTM_KEYS) {
-        const value = query.get(key);
-        if (value !== null && value.trim()) {
-          values[key] = value.trim().slice(0, MAX_VALUE_LENGTH);
-        }
+        const value = sanitize(query.get(key));
+        if (value) values[key] = value;
       }
     }
   } catch {
-    // A malformed/unavailable URL must not interrupt checkout.
+    // A URL parsing issue must never interrupt checkout.
   }
 
-  persistTrackingParameters(values);
-  return values;
+  memoryAttribution = values;
+  if (typeof window !== "undefined") persist(values);
+  return { ...values };
 }
 
 export function getTrackingParameters(): TrackingParameters {
