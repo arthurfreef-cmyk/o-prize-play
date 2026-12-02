@@ -51,17 +51,14 @@ function writeCookie(values: TrackingParameters): void {
 }
 
 function readStoredAttribution(): Partial<TrackingParameters> | null {
-  try {
-    if (typeof window === "undefined") return null;
-    return parseAttribution(window.localStorage.getItem(STORAGE_KEY))
-      ?? parseAttribution(window.sessionStorage.getItem(STORAGE_KEY));
-  } catch {
-    try {
-      return parseAttribution(window.sessionStorage.getItem(STORAGE_KEY));
-    } catch {
-      return null;
-    }
-  }
+  if (typeof window === "undefined") return null;
+  // Merge both stores so a partial or stale localStorage value cannot hide
+  // parameters that are still available in sessionStorage.
+  let session: Partial<TrackingParameters> | null = null;
+  let local: Partial<TrackingParameters> | null = null;
+  try { session = parseAttribution(window.sessionStorage.getItem(STORAGE_KEY)); } catch { /* best-effort */ }
+  try { local = parseAttribution(window.localStorage.getItem(STORAGE_KEY)); } catch { /* best-effort */ }
+  return { ...(session ?? {}), ...(local ?? {}) };
 }
 
 function persist(values: TrackingParameters): void {
@@ -74,8 +71,9 @@ function persist(values: TrackingParameters): void {
 export function captureTrackingParameters(): TrackingParameters {
   const values = emptyTrackingParameters();
 
-  // Merge oldest fallbacks first; the current URL always has highest priority.
-  const sources = [memoryAttribution, readCookie(), readStoredAttribution()];
+  // Apply older persistent fallbacks first. The in-memory value is the
+  // freshest captured attribution, and the current URL has final priority.
+  const sources = [readStoredAttribution(), readCookie(), memoryAttribution];
   for (const source of sources) {
     if (!source) continue;
     for (const key of UTM_KEYS) {
