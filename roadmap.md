@@ -16,4 +16,11 @@
 # Fruitfy credential and product update
 - [x] Update the Fruitfy API token and store ID through the secure form.
 - [x] Replace the product ID used by every charge with a35baed0-b522-4d20-866b-802a0f0868af.
-- [ ] Confirm live PIX generation after Fruitfy approves the store/owner (the provider currently rejects charges with "Esta loja ou o dono não está aprovado.").
+- [x] Confirm live PIX generation through Fruitfy after restoring the required `/api` base path.
+
+# PIX recovery and Sosa offer
+- [x] Replace stale Velani imports that prevented the preview from building.
+- [x] Remove the incompatible Netlify plugin that stopped the preview server from starting.
+- [x] Restore Fruitfy's required `/api` base path, whose absence returned "Recurso não encontrado".
+- [x] Add the optional Sosa man-of-the-match autograph for R$ 10,00 throughout checkout totals.
+- [x] Verify the restored funnel, Sosa offer, R$ 47,82 total and a real generated PIX in mobile preview.

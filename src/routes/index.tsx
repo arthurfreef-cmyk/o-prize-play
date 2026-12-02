@@ -14,7 +14,7 @@ import { DeliveryScreen } from "@/components/funnel/DeliveryScreen";
 import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import { questions } from "@/data/funnel";
-import type { Customer } from "@/lib/velani";
+import type { Customer } from "@/lib/payments";
 
 export const Route = createFileRoute("/")({
   // Render the interactive funnel in the browser to avoid a server-side render crash

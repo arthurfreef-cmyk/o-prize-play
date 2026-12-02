@@ -36,6 +36,12 @@ describe("checkout Fruitfy", () => {
     expect(SHIPPING_AMOUNT).toBe(3782);
     expect(charge.items[0]?.value).toBe(3782);
   });
+  it("adiciona 1000 centavos quando o autógrafo do Sosa é selecionado", () => {
+    const input = checkoutInputSchema.parse({ ...customer, prizeId: 0, size: "M", addSosaAutograph: true });
+    const charge = buildShippingCharge(input);
+    expect(charge.amount).toBe(4782);
+    expect(charge.items[0]?.value).toBe(4782);
+  });
   it("não cria pagamento sem um tamanho selecionado", () => {
     showDelivery();
     fireEvent.click(screen.getByRole("button", { name: "PAGAR FRETE" }));

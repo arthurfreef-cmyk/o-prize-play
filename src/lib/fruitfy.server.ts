@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, type CheckoutInput, type PaymentStatus } from "./payments";
+import { SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, type CheckoutInput, type PaymentStatus } from "./payments";
 
 export const FRUITFY_PRODUCT_ID = "a35baed0-b522-4d20-866b-802a0f0868af";
-const FRUITFY_URL = "https://api.fruitfy.io";
+const FRUITFY_URL = "https://api.fruitfy.io/api";
 
 type ChargeCustomer = { customerName: string; email: string; phone: string; cpf: string };
 export function buildCharge(customer: ChargeCustomer, amount: number) {
@@ -15,7 +15,8 @@ export function buildShippingCharge(input: CheckoutInput) {
   const amount = SHIPPING_AMOUNT + (input.addSosaName === true ? SOSA_NAME_AMOUNT : 0) +
     (input.addSosaNumber === true ? SOSA_NUMBER_AMOUNT : 0) +
     (input.addVitorRoque === true ? VITOR_ROQUE_AMOUNT : 0) +
-    (input.addAbelFerreira === true ? ABEL_FERREIRA_AMOUNT : 0);
+    (input.addAbelFerreira === true ? ABEL_FERREIRA_AMOUNT : 0) +
+    (input.addSosaAutograph === true ? SOSA_AUTOGRAPH_AMOUNT : 0);
   return buildCharge(input, amount);
 }
 

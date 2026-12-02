@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCharge } from "@/lib/velani.server";
+import { buildCharge } from "@/lib/fruitfy.server";
 import { readCheckoutCustomer } from "@/hooks/use-upsell-checkout";
 import { upsellPrices } from "@/lib/upsells";
 

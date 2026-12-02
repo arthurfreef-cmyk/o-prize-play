@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { Prize } from "@/data/funnel";
 import logo from "@/assets/palmeiras-logo.png";
 import { Loader2 } from "lucide-react";
-import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/payments";
+import { checkoutInputSchema, shirtSizes, SHIPPING_LABEL, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, SHIPPING_AMOUNT, type Customer } from "@/lib/payments";
 import { useFruitfyCheckout } from "@/hooks/use-fruitfy-checkout";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
   const [addSosaNumber, setAddSosaNumber] = useState(false);
   const [addVitorRoque, setAddVitorRoque] = useState(false);
   const [addAbelFerreira, setAddAbelFerreira] = useState(false);
+  const [addSosaAutograph, setAddSosaAutograph] = useState(false);
   const [customName, setCustomName] = useState("");
   const [customNumber, setCustomNumber] = useState("");
   const [validationError, setValidationError] = useState("");
@@ -42,7 +43,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
       setValidationError("Digite o número que deseja personalizar na camiseta.");
       return;
     }
-    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaName ? { addSosaName: true, customName: customName.trim() } : {}), ...(addSosaNumber ? { addSosaNumber: true, customNumber } : {}), ...(addVitorRoque ? { addVitorRoque: true } : {}), ...(addAbelFerreira ? { addAbelFerreira: true } : {}) });
+    const input = checkoutInputSchema.safeParse({ ...customer, prizeId: prize.id, size, ...(addSosaName ? { addSosaName: true, customName: customName.trim() } : {}), ...(addSosaNumber ? { addSosaNumber: true, customNumber } : {}), ...(addVitorRoque ? { addVitorRoque: true } : {}), ...(addAbelFerreira ? { addAbelFerreira: true } : {}), ...(addSosaAutograph ? { addSosaAutograph: true } : {}) });
     if (!input.success) {
       setValidationError("Confira o nome informado no resgate e o tamanho selecionado.");
       return;
@@ -142,6 +143,14 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
                 </span>
                 <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
               </label>
+              <label className="flex cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-3 py-2.5 text-left">
+                <input type="checkbox" checked={addSosaAutograph} disabled={checkout.isCreating} onChange={(event) => setAddSosaAutograph(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-[#075b32]">Autógrafo do homem da partida Sosa</span>
+                  <span className="block text-xs text-slate-600">Autógrafo exclusivo do jogador</span>
+                </span>
+                <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
+              </label>
             </div>
           </div>
 
@@ -162,7 +171,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
             ))}
           </div>
 
-          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0) + (addVitorRoque ? VITOR_ROQUE_AMOUNT : 0) + (addAbelFerreira ? ABEL_FERREIRA_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
+          <p className="mt-4 text-center text-sm font-bold text-slate-700">Total a pagar: <span className="text-lg text-[#087a45]">R$ {((SHIPPING_AMOUNT + (addSosaName ? SOSA_NAME_AMOUNT : 0) + (addSosaNumber ? SOSA_NUMBER_AMOUNT : 0) + (addVitorRoque ? VITOR_ROQUE_AMOUNT : 0) + (addAbelFerreira ? ABEL_FERREIRA_AMOUNT : 0) + (addSosaAutograph ? SOSA_AUTOGRAPH_AMOUNT : 0)) / 100).toFixed(2).replace(".", ",")}</span></p>
           <Button onClick={handlePayment} disabled={checkout.isCreating} size="lg" data-utmify-event="InitiateCheckout" className="utmify-initiate-checkout mt-4 h-14 sm:mt-5 w-full rounded-xl text-base font-black uppercase tracking-wide shadow-lg">
             {checkout.isCreating && <Loader2 className="mr-2 h-5 w-5 animate-spin motion-reduce:animate-none" />}
             {checkout.isCreating ? "GERANDO PIX..." : "PAGAR FRETE"}
