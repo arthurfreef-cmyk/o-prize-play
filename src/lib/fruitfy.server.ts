@@ -35,7 +35,7 @@ export function fruitfyCredentials(): FruitfyCredentials | null {
 
 async function requestFruitfy(path: string, credentials: FruitfyCredentials, body?: unknown): Promise<unknown> {
   const response = await fetch(`${FRUITFY_URL}${path}`, {
-    method: body ? "POST" : "GET", redirect: "manual", signal: AbortSignal.timeout(20000),
+    method: body ? "POST" : "GET", signal: AbortSignal.timeout(20000),
     headers: { Authorization: `Bearer ${credentials.token}`, "Store-Id": credentials.storeId, Accept: "application/json", "Content-Type": "application/json", "Accept-Language": "pt_BR" },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
