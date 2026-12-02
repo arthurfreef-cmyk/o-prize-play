@@ -23,4 +23,4 @@ export function isUpsellSlug(value: string): value is UpsellSlug {
 export const upsellCheckoutInputSchema = customerSchema.extend({ offer: upsellSlugSchema });
 export type UpsellCheckoutInput = z.infer<typeof upsellCheckoutInputSchema>;
 export const upsellIntentSchema = upsellCheckoutInputSchema.extend({ kind: z.literal("upsell"), key: z.string().uuid(), exp: z.number() });
-export const upsellReceiptSchema = z.object({ kind: z.literal("upsell-receipt"), id: z.string().uuid(), amount: z.number().int().positive(), exp: z.number() });
+export const upsellReceiptSchema = z.object({ kind: z.literal("upsell-receipt"), id: z.string().min(1).max(200), amount: z.number().int().positive(), exp: z.number() });
