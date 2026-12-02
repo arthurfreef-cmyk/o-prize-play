@@ -1,14 +1,17 @@
 import { z } from "zod";
 import { SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, type CheckoutInput, type PaymentStatus } from "./payments";
 
-export const FRUITFY_PRODUCT_ID = "a35baed0-b522-4d20-866b-802a0f0868af";
+const DEFAULT_FRUITFY_PRODUCT_ID = "a35baed0-b522-4d20-866b-802a0f0868af";
+export function fruitfyProductId() {
+  return process.env["FRUITFY_PRODUCT_ID"]?.trim() || DEFAULT_FRUITFY_PRODUCT_ID;
+}
 const FRUITFY_URL = "https://api.fruitfy.io";
 
 type ChargeCustomer = { customerName: string; email: string; phone: string; cpf: string };
 export function buildCharge(customer: ChargeCustomer, amount: number) {
   return {
     name: customer.customerName, email: customer.email, phone: customer.phone, cpf: customer.cpf,
-    amount, items: [{ id: FRUITFY_PRODUCT_ID, value: amount, quantity: 1 }],
+    amount, items: [{ id: fruitfyProductId(), value: amount, quantity: 1 }],
   };
 }
 export function buildShippingCharge(input: CheckoutInput) {
@@ -33,7 +36,7 @@ export function fruitfyCredentials(): FruitfyCredentials | null {
 async function requestFruitfy(path: string, credentials: FruitfyCredentials, body?: unknown): Promise<unknown> {
   const response = await fetch(`${FRUITFY_URL}${path}`, {
     method: body ? "POST" : "GET", redirect: "manual", signal: AbortSignal.timeout(20000),
-    headers: { Authorization: `Bearer ${credentials.token}`, "Store-Id": credentials.storeId, Accept: "application/json", "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${credentials.token}`, "Store-Id": credentials.storeId, Accept: "application/json", "Content-Type": "application/json", "Accept-Language": "pt_BR" },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
   const raw = await response.text();
@@ -47,8 +50,10 @@ async function requestFruitfy(path: string, credentials: FruitfyCredentials, bod
     const body = envelope.success ? envelope.data : null;
     const fieldError = body ? Object.values(body.errors ?? {})[0]?.[0] : undefined;
     const message = fieldError ?? body?.message ?? "Não foi possível concluir o pagamento.";
-    console.error("Fruitfy request failed", response.status, message);
-    throw new PaymentError(response.status, message);
+    console.error("Fruitfy request failed", { status: response.status, path, message, productId: path === "/pix/charge" ? fruitfyProductId() : undefined });
+    throw new PaymentError(response.status, response.status === 404 && path === "/pix/charge"
+      ? "A Fruitfy não encontrou o produto vinculado à cobrança. Configure FRUITFY_PRODUCT_ID com o UUID do produto cadastrado na sua loja Fruitfy."
+      : message);
   }
   if (envelope.data.data === undefined) throw new PaymentError(502, "A Fruitfy retornou uma resposta incompleta.");
   return envelope.data.data;
