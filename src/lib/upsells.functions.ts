@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { paymentStatusSchema, type PaymentResult, type PixPayment, type PaymentStatus } from "./payments";
+import { type PaymentResult, type PixPayment, type PaymentStatus } from "./payments";
 import { upsellCheckoutInputSchema, upsellIntentSchema, upsellReceiptSchema, upsellPrices } from "./upsells";
 import { buildCharge, createPixCharge, getOrderStatus, fruitfyCredentials, signCapability, verifyCapability, PaymentError } from "./fruitfy.server";
 
