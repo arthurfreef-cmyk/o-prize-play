@@ -94,7 +94,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
 
         <div className="mt-5 min-w-0 rounded-2xl border border-emerald-900/10 bg-white p-3 sm:p-5 shadow-[0_10px_30px_rgba(4,55,31,0.08)]">
           <div className="mb-4 min-w-0">
-            <h2 className="mb-3 text-center text-lg font-black text-[#075b32]">Ofertas adicionais (opcionais)</h2>
+            <h2 className="mb-3 text-center text-lg font-black text-[#075b32]">Ofertas Exclusivas</h2>
             <div className="min-w-0 space-y-2 rounded-lg border border-emerald-100 bg-emerald-50/60 p-2.5 sm:p-3">
               <label className="flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-emerald-200 bg-white px-2.5 py-2.5 text-left sm:px-3">
                 <input type="checkbox" checked={addSosaName} disabled={checkout.isCreating} onChange={(event) => setAddSosaName(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
@@ -130,7 +130,7 @@ export function DeliveryScreen({ prize, customer }: { prize: Prize; customer: Cu
                 <input type="checkbox" checked={addVitorRoque} disabled={checkout.isCreating} onChange={(event) => setAddVitorRoque(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#087a45]" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-[#075b32]">Personalização Vitor Roque</span>
-                  <span className="block text-xs text-slate-600">Estampa temática com referência ao jogador</span>
+                  <span className="block text-xs text-slate-600">Autógrafo exclusivo do jogador</span>
                 </span>
                 <span className="shrink-0 text-sm font-extrabold text-[#087a45]">+ R$ 10,00</span>
               </label>
