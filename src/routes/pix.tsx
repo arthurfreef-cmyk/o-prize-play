@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import logo from "@/assets/palmeiras-logo.png";
 import { PixPaymentPanel } from "@/components/funnel/PixPaymentPanel";
-import { useVelaniCheckout } from "@/hooks/use-velani-checkout";
+import { useFruitfyCheckout } from "@/hooks/use-fruitfy-checkout";
 
 export const Route = createFileRoute("/pix")({
   ssr: false,
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/pix")({
 });
 
 function PixPage() {
-  const checkout = useVelaniCheckout();
+  const checkout = useFruitfyCheckout();
   const navigate = useNavigate();
 
   useEffect(() => {
