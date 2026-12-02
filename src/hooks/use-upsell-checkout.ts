@@ -28,13 +28,15 @@ export function readCheckoutCustomer(): Customer | null {
   return null;
 }
 
-export function useUpsellCheckout(offer: UpsellCheckoutInput["offer"]) {\n  const [restoredPayment, setRestoredPayment] = useState<PixPayment | null>(() => readSaved(offer)?.payment ?? null);
+export function useUpsellCheckout(offer: UpsellCheckoutInput["offer"]) {
+  const [restoredPayment, setRestoredPayment] = useState<PixPayment | null>(() => readSaved(offer)?.payment ?? null);
   const prepare = useServerFn(prepareUpsellCheckout);
   const create = useServerFn(createUpsellPayment);
   const getStatus = useServerFn(getUpsellPaymentStatus);
   const submittingRef = useRef(false);
   const creation = useMutation({
     retry: false,
+    onSuccess: (createdPayment) => setRestoredPayment(createdPayment),
     mutationFn: async (input: UpsellCheckoutInput): Promise<PixPayment> => {
       let saved = readSaved(input.offer);
       if (saved?.payment) return saved.payment;
