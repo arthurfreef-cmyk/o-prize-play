@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import campeaoAsset from "@/assets/palmeiras-campeao-2026.jpg.asset.json";
+import campeaoAsset from "@/assets/palmeiras-tetracampeao-libertadores.png.asset.json";
 
 export function HomeScreen({ onStart, onPrefetch }: { onStart: () => void; onPrefetch: () => void }) {
   return (
@@ -24,9 +24,9 @@ export function HomeScreen({ onStart, onPrefetch }: { onStart: () => void; onPre
         <div className="mb-6 w-full sm:mb-8">
           <img
             src={campeaoAsset.url}
-            alt="Elenco do Palmeiras campeão do Campeonato Paulista 2026"
-            width={1080}
-            height={1350}
+            alt="Palmeiras tetracampeão da Libertadores — Campeão da América"
+            width={1122}
+            height={1402}
             loading="eager"
             decoding="async"
             className="mx-auto block w-full max-w-[320px] rounded-xl object-cover shadow-lg ring-2 ring-primary/25 sm:max-w-[380px]"
