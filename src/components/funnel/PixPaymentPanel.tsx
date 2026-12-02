@@ -30,7 +30,7 @@ export function PixPaymentPanel({ payment, status, isChecking, statusError, onCh
     catch { setCopyError("Não foi possível copiar automaticamente. Selecione e copie o código abaixo."); }
   };
   return (
-    <section aria-label="Pagamento PIX" data-utmify-event={status === "paid" ? "Purchase" : "AddPaymentInfo"} className={`utmify-payment-panel ${status === "paid" ? "utmify-purchase-confirmed" : "utmify-add-payment-info"} mt-5 space-y-4 border-t border-border pt-5 text-center">
+    <section aria-label="Pagamento PIX" data-utmify-event={status === "paid" ? "Purchase" : "AddPaymentInfo"} className={`utmify-payment-panel ${status === "paid" ? "utmify-payment-confirmed" : "utmify-add-payment-info"} mt-5 space-y-4 border-t border-border pt-5 text-center`}>
       <div aria-live="polite" className="flex items-center justify-center gap-2 font-bold text-primary">
         {status === "paid" ? <CheckCircle2 className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
         {statusLabels[status]}
