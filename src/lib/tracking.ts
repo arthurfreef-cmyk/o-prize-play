@@ -91,6 +91,11 @@ function loadUtmifyUtms(): void {
   script.async = true;
   script.defer = true;
   script.src = src;
+  // UTMify recommends these flags for sales platforms outside its native checkout integrations.
+  // Fruitfy orders are sent separately through the server API, so the helper should preserve
+  // the incoming URL parameters without rewriting xcod/sck or subids.
+  script.setAttribute("data-utmify-prevent-xcod-sck", "");
+  script.setAttribute("data-utmify-prevent-subids", "");
   script.addEventListener("error", () => { utmifyUtmsRequested = false; }, { once: true });
   document.head.appendChild(script);
 }
