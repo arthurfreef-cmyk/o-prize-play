@@ -30,7 +30,9 @@ export const createFruitfyPayment = createServerFn({ method: "POST" })
       };
       const token = await signCapability({
         kind: "receipt", id: charge.orderId, amount: chargeBody.amount,
-        createdAt, checkoutKey: intent.key, trackingParameters, exp: Date.now() + 24 * 60 * 60 * 1000,
+        createdAt, checkoutKey: intent.key, trackingParameters, customer: {
+          customerName: intent.customerName, email: intent.email, phone: intent.phone, cpf: intent.cpf,
+        }, exp: Date.now() + 24 * 60 * 60 * 1000,
       }, secret);
       await sendUtmifyOrder({
         orderId: charge.orderId, amount: chargeBody.amount, createdAt,
@@ -51,13 +53,29 @@ export const getFruitfyPaymentStatus = createServerFn({ method: "POST" })
     try {
       const receipt = receiptSchema.parse(await verifyCapability(data.token, secret));
       const status = await getOrderStatus(credentials, receipt.id, receipt.amount);
-      if (status === "paid" && data.intentToken) {
-        const intent = intentSchema.parse(await verifyCapability(data.intentToken, secret));
-        if (intent.key !== receipt.checkoutKey) throw new PaymentError(403, "A sessão de checkout não corresponde a este pagamento.");
-        await sendUtmifyOrder({
-          orderId: receipt.id, amount: receipt.amount, createdAt: receipt.createdAt,
-          customer: intent, trackingParameters: receipt.trackingParameters, status: "paid",
-        });
+      if (status === "paid") {
+        // New receipts carry the customer data needed for the paid update, so
+        // it no longer depends on sessionStorage surviving a refresh/browser restart.
+        // Keep the intent-token fallback for receipts created by older deployments.
+        const customer = receipt.customer ?? (data.intentToken
+          ? (() => null)()
+          : null);
+        let orderCustomer = customer;
+        if (!orderCustomer && data.intentToken) {
+          const intent = intentSchema.parse(await verifyCapability(data.intentToken, secret));
+          if (intent.key !== receipt.checkoutKey) throw new PaymentError(403, "A sessão de checkout não corresponde a este pagamento.");
+          orderCustomer = intent;
+        }
+        if (orderCustomer) {
+          await sendUtmifyOrder({
+            orderId: receipt.id, amount: receipt.amount, createdAt: receipt.createdAt,
+            customer: orderCustomer, trackingParameters: receipt.trackingParameters, status: "paid",
+          });
+        } else {
+          console.error("UTMify paid update skipped: receipt has no customer snapshot", {
+            orderId: receipt.id, hasTracking: Object.values(receipt.trackingParameters).some(Boolean),
+          });
+        }
       }
       return { ok: true, data: status };
     } catch (error) {
