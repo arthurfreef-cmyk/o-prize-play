@@ -3,15 +3,15 @@ import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DeliveryScreen } from "@/components/funnel/DeliveryScreen";
 import { ClaimScreen } from "@/components/funnel/ClaimScreen";
-import { checkoutInputSchema, SHIPPING_AMOUNT } from "@/lib/velani";
-import { buildShippingCharge } from "@/lib/velani.server";
+import { checkoutInputSchema, SHIPPING_AMOUNT } from "@/lib/payments";
+import { buildShippingCharge } from "@/lib/fruitfy.server";
 
 const api = vi.hoisted(() => ({ prepare: vi.fn(), create: vi.fn(), status: vi.fn() }));
 const nav = vi.hoisted(() => vi.fn());
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => nav }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/velani.functions", () => ({
-  prepareVelaniCheckout: api.prepare, createVelaniPayment: api.create, getVelaniPaymentStatus: api.status,
+vi.mock("@/lib/fruitfy.functions", () => ({
+  prepareFruitfyCheckout: api.prepare, createFruitfyPayment: api.create, getFruitfyPaymentStatus: api.status,
 }));
 const prize = { id: 0, label: "Camisa I", name: "Camisa Palmeiras Puma I 26/27", emoji: "👕", isLoss: false };
 const customer = { customerName: "Arthur Vitorino", email: "arthur@example.com", phone: "11999999999", cpf: "52998224725" };
@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("checkout Velani", () => {
+describe("checkout Fruitfy", () => {
   it("cobra 3782 centavos no servidor, sem aceitar valor enviado pelo navegador", () => {
     const input = checkoutInputSchema.parse({ ...customer, prizeId: 0, size: "M", amount: 1 });
     const charge = buildShippingCharge(input);
