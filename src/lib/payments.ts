@@ -43,4 +43,4 @@ export type PixPayment = z.infer<typeof paymentSchema>;
 export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
 export type PaymentResult<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
 export const intentSchema = checkoutInputSchema.extend({ kind: z.literal("checkout"), key: z.string().uuid(), exp: z.number() });
-export const receiptSchema = z.object({ kind: z.literal("receipt"), id: z.string().uuid(), amount: z.number().int().positive(), exp: z.number() });
+export const receiptSchema = z.object({ kind: z.literal("receipt"), id: z.string().min(1).max(200), amount: z.number().int().positive(), exp: z.number() });
