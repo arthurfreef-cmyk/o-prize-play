@@ -15,6 +15,12 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initializeTracking } from "../lib/tracking";
 import { captureTrackingParameters } from "../lib/utm";
 
+// Capture campaign parameters as soon as the client module loads, before
+// route effects or redirects can change the original landing URL.
+if (typeof window !== "undefined") {
+  captureTrackingParameters();
+}
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
