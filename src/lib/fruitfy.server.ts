@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, type CheckoutInput, type PaymentStatus } from "./payments";
+import { SHIPPING_AMOUNT, SOSA_NAME_AMOUNT, SOSA_NUMBER_AMOUNT, VITOR_ROQUE_AMOUNT, ABEL_FERREIRA_AMOUNT, SOSA_AUTOGRAPH_AMOUNT, type CheckoutInput, type PaymentStatus, type TrackingParameters, type Customer } from "./payments";
 
 const DEFAULT_FRUITFY_PRODUCT_ID = "a35baed0-b522-4d20-866b-802a0f0868af";
 export function fruitfyProductId() {
@@ -21,6 +21,76 @@ export function buildShippingCharge(input: CheckoutInput) {
     (input.addAbelFerreira === true ? ABEL_FERREIRA_AMOUNT : 0) +
     (input.addSosaAutograph === true ? SOSA_AUTOGRAPH_AMOUNT : 0);
   return buildCharge(input, amount);
+}
+
+type UTMifyOrderStatus = "waiting_payment" | "paid";
+function utcDate(value: string | Date): string {
+  return new Date(value).toISOString().replace("T", " ").slice(0, 19);
+}
+
+/** Send order updates from the server; the UTMify API token is never exposed to the browser. */
+export async function sendUtmifyOrder(input: {
+  orderId: string;
+  amount: number;
+  createdAt: string;
+  customer: Customer;
+  trackingParameters: TrackingParameters;
+  status: UTMifyOrderStatus;
+}) {
+  const apiToken = process.env["UTMIFY_API_TOKEN"]?.trim();
+  if (!apiToken) {
+    console.warn("UTMify order sync skipped: UTMIFY_API_TOKEN is not configured.");
+    return;
+  }
+
+  const payload = {
+    orderId: input.orderId,
+    platform: "Fruitfy",
+    paymentMethod: "pix",
+    status: input.status,
+    createdAt: utcDate(input.createdAt),
+    approvedDate: input.status === "paid" ? utcDate(new Date()) : null,
+    refundedAt: null,
+    customer: {
+      name: input.customer.customerName,
+      email: input.customer.email,
+      phone: input.customer.phone,
+      document: input.customer.cpf,
+      country: "BR",
+    },
+    products: [{
+      id: fruitfyProductId(),
+      name: "Pedido Desafio do Verdão",
+      planId: null,
+      planName: null,
+      quantity: 1,
+      priceInCents: input.amount,
+    }],
+    trackingParameters: input.trackingParameters,
+    commission: {
+      totalPriceInCents: input.amount,
+      gatewayFeeInCents: 0,
+      userCommissionInCents: input.amount,
+    },
+  };
+
+  try {
+    const response = await fetch("https://api.utmify.com.br/api-credentials/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-token": apiToken },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) {
+      const detail = (await response.text()).slice(0, 1000);
+      console.error("UTMify order sync failed", { status: response.status, detail, orderId: input.orderId });
+    }
+  } catch (error) {
+    console.error("UTMify order sync request failed", {
+      orderId: input.orderId,
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
 }
 
 export class PaymentError extends Error {
