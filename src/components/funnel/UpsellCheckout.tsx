@@ -7,7 +7,7 @@ import { PixPaymentPanel } from "./PixPaymentPanel";
 
 export interface UpsellCheckoutProps { offer: UpsellSlug; price: UpsellPrice; acceptLabel: string; next: string }
 
-/** Accept button that generates a Velani PIX for the offer and moves on once the server confirms payment. */
+/** Accept button that generates a PIX da Fruitfy for the offer and moves on once the server confirms payment. */
 export function UpsellCheckout({ offer, price, acceptLabel, next }: UpsellCheckoutProps) {
   const checkout = useUpsellCheckout();
   const [customerError, setCustomerError] = useState("");
@@ -18,7 +18,7 @@ export function UpsellCheckout({ offer, price, acceptLabel, next }: UpsellChecko
   return (
     <div className="space-y-3">
       {!checkout.payment && (
-        <Button data-utmify-event="InitiateCheckout" className="utmify-initiate-checkout" disabled={checkout.isCreating} onClick={() => {
+        <Button data-utmify-event="InitiateCheckout" disabled={checkout.isCreating} onClick={() => {
           const customer = readCheckoutCustomer();
           if (!customer) {
             setCustomerError("Volte ao resgate e informe seu nome, e-mail, telefone e CPF para gerar o PIX.");
@@ -27,7 +27,7 @@ export function UpsellCheckout({ offer, price, acceptLabel, next }: UpsellChecko
           setCustomerError("");
           checkout.begin({ offer, ...customer });
         }}
-          className="h-14 w-full rounded-xl text-sm font-black uppercase tracking-wide shadow-lg">
+          className="utmify-initiate-checkout h-14 w-full rounded-xl text-sm font-black uppercase tracking-wide shadow-lg">
           {checkout.isCreating ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />GERANDO PIX...</> : acceptLabel}
         </Button>
       )}
