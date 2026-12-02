@@ -33,6 +33,7 @@ describe("rastreamento Meta e UTMify", () => {
     expect((window as FbqWindow).fbq).toBeUndefined();
     expect(document.querySelector('script[src*="fbevents.js"]')).toBeNull();
     expect(document.querySelector('script[src*="utmify.com.br"]')).toBeNull();
+    expect(document.querySelector('script[src="https://cdn.utmify.com.br/scripts/utms/latest.js"]')).toBeNull();
   });
 
   it("inicializa Meta com agente e deixa PageView sob responsabilidade da UTMify", async () => {
@@ -40,11 +41,18 @@ describe("rastreamento Meta e UTMify", () => {
     const tracking = await import("@/lib/tracking");
 
     expect(await tracking.initializeTracking()).toBe(true);
+    expect(await tracking.initializeTracking()).toBe(true);
     const queue = (window as FbqWindow).fbq?.queue;
     expect(queue?.[0]).toEqual(["init", "1120115957504526", {}, { agent: "lovable" }]);
     expect(queue?.some((args) => args[0] === "track" && args[1] === "PageView")).toBe(false);
     expect(document.querySelectorAll('script[src*="fbevents.js"]')).toHaveLength(1);
-    expect(document.querySelectorAll('script[src*="utmify.com.br"]')).toHaveLength(1);
+    expect(document.querySelectorAll('script[src="https://cdn.utmify.com.br/scripts/pixel/pixel.js"]')).toHaveLength(1);
+    const utmsScript = document.querySelector('script[src="https://cdn.utmify.com.br/scripts/utms/latest.js"]');
+    expect(utmsScript).not.toBeNull();
+    expect((utmsScript as HTMLScriptElement).async).toBe(true);
+    expect((utmsScript as HTMLScriptElement).defer).toBe(true);
+    expect(utmsScript).toHaveAttribute("data-utmify-prevent-xcod-sck", "");
+    expect(utmsScript).toHaveAttribute("data-utmify-prevent-subids", "");
   });
 
   it("envia Purchase com valor real em reais, moeda e ID de evento estável", async () => {

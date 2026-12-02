@@ -27,6 +27,7 @@ export interface MetaEventOptions {
 
 let metaInitialized = false;
 let utmifyRequested = false;
+let utmifyUtmsRequested = false;
 
 function trackingWindow(): TrackingWindow {
   return window as TrackingWindow;
@@ -80,6 +81,22 @@ function loadUtmifyPixel(): void {
   document.head.appendChild(script);
 }
 
+/** Loads the UTM parameters helper supplied by UTMify without its obfuscated bootstrap. */
+function loadUtmifyUtms(): void {
+  const src = "https://cdn.utmify.com.br/scripts/utms/latest.js";
+  if (utmifyUtmsRequested || document.querySelector(`script[src="${src}"]`)) return;
+
+  utmifyUtmsRequested = true;
+  const script = document.createElement("script");
+  script.async = true;
+  script.defer = true;
+  script.src = src;
+  script.setAttribute("data-utmify-prevent-xcod-sck", "");
+  script.setAttribute("data-utmify-prevent-subids", "");
+  script.addEventListener("error", () => { utmifyUtmsRequested = false; }, { once: true });
+  document.head.appendChild(script);
+}
+
 /**
  * UTMify owns PageView/ViewContent and forwards them to the linked Meta pixel.
  * Initializing Meta here without another PageView prevents duplicate page events.
@@ -89,6 +106,7 @@ export async function initializeTracking(): Promise<boolean> {
     if (!(await canTrack("advertising"))) return false;
     installMetaPixel();
     loadUtmifyPixel();
+    loadUtmifyUtms();
     return true;
   } catch {
     return false;
