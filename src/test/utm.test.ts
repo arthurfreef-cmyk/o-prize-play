@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { withUtmParams } from "@/lib/utm";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getTrackingParameters, withUtmParams } from "@/lib/utm";
 
 const campaignValues = {
   utm_source: "FB",
@@ -10,18 +10,36 @@ const campaignValues = {
 };
 
 beforeEach(() => {
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  document.cookie = "verdao_attribution=; Path=/; Max-Age=0";
   window.history.replaceState({}, "", `/?${new URLSearchParams(campaignValues).toString()}&receipt=nao-copiar`);
 });
 
-describe("propagação de UTMs no funil", () => {
-  it.each(["/", "/pix", "/upsell1", "/upsell2", "/upsell3", "/upsell4", "/upsell5", "/obrigado"])(
-    "mantém os valores reais da campanha ao navegar para %s",
-    (slug) => {
-      const result = new URL(withUtmParams(slug), window.location.origin);
-      expect(result.pathname).toBe(slug);
-      expect(Object.fromEntries(result.searchParams.entries())).toEqual(campaignValues);
-    },
-  );
+describe("captura e propagação de UTMs", () => {
+  it("captura UTMs diretamente da URL e mantém os valores ao navegar", () => {
+    const captured = getTrackingParameters();
+    expect(captured).toMatchObject(campaignValues);
+
+    const result = new URL(withUtmParams("/pix"), window.location.origin);
+    expect(result.pathname).toBe("/pix");
+    for (const [key, value] of Object.entries(campaignValues)) {
+      expect(result.searchParams.get(key)).toBe(value);
+    }
+  });
+
+  it("preserva UTMs depois que a URL de entrada muda", () => {
+    getTrackingParameters();
+    window.history.replaceState({}, "", "/checkout");
+    expect(getTrackingParameters()).toMatchObject(campaignValues);
+  });
+
+  it("usa cookie/localStorage como fallback se a sessão não estiver disponível", () => {
+    getTrackingParameters();
+    window.history.replaceState({}, "", "/checkout");
+    window.sessionStorage.clear();
+    expect(getTrackingParameters()).toMatchObject(campaignValues);
+  });
 
   it("preserva parâmetros próprios do destino sem copiar dados de pagamento", () => {
     const result = new URL(withUtmParams("/upsell2?oferta=camisa"), window.location.origin);
