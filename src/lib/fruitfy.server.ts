@@ -82,7 +82,7 @@ export async function getOrderStatus(credentials: FruitfyCredentials, orderId: s
     amount: z.union([z.number(), z.string()]).optional(),
   });
   const order = orderSchema.parse(raw);
-  const returnedOrderId = order.id ?? order.uuid ?? order.order_id;
+  const returnedOrderIds = [order.uuid, order.order_id, order.id].filter((value): value is string => typeof value === "string");\n  const idMatches = returnedOrderIds.includes(orderId);
   const rawAmount = order.total_gross_amount ?? order.total_amount ?? order.amount;
   const numericAmount = typeof rawAmount === "string" ? Number(rawAmount.replace(",", ".")) : rawAmount;
   const amountInCents = typeof numericAmount === "number" && Number.isFinite(numericAmount)
@@ -91,16 +91,16 @@ export async function getOrderStatus(credentials: FruitfyCredentials, orderId: s
 
   // O ID é a referência principal da transação; o valor também precisa bater
   // antes de qualquer status ser considerado, especialmente "paid".
-  if (!returnedOrderId || returnedOrderId !== orderId || amountInCents !== amount) {
+  if (!idMatches || amountInCents !== amount) {
     console.error("Fruitfy order validation mismatch", {
-      idMatches: returnedOrderId === orderId,
+      idMatches,
       hasAmount: amountInCents !== null,
       expectedAmount: amount,
       returnedAmount: amountInCents,
     });
     throw new PaymentError(502, "Não foi possível validar os dados deste pedido na Fruitfy. Atualize a página ou contate o suporte.");
   }
-  return statusMap[order.status] ?? "processing";
+  return statusMap[order.status.trim().toLowerCase()] ?? "processing";
 }
 
 const encoder = new TextEncoder();
